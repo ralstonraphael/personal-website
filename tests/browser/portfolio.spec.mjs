@@ -90,11 +90,12 @@ test('motion preference and interactive work on a phone', async ({ page }) => {
 test('tutorial starts on request with captions and pauses offscreen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#videos');
-  const video = page.locator('#videos video').first();
+  await page.locator('#more-tutorials > summary').click();
+  const video = page.locator('#clip-icons video');
   await expect(page.locator('#motion')).toBeHidden();
   await expect(video).toHaveJSProperty('paused', true);
   await video.evaluate((v) => (v.muted = true));
-  await page.locator('#videos summary').first().click();
+  await page.locator('#clip-icons summary').click();
   await page.getByRole('button', { name: /Generate the new icon/ }).click();
   await expect.poll(() => video.evaluate((v) => v.textTracks[0]?.cues?.length)).toBe(14);
   await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(12.25);
@@ -126,11 +127,11 @@ test('three lessons play on demand, one at a time', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 950 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#videos');
-  const clips = page.locator('#videos video');
+  const clips = page.locator('#top-posts video');
   await expect(clips).toHaveCount(3);
   await clips.evaluateAll((list) => list.forEach((v) => (v.muted = true)));
   for (let i = 0; i < 3; i++) {
-    await page.locator('#videos .cover-play').nth(i).click();
+    await page.locator('#top-posts .cover-play').nth(i).click();
     await expect.poll(() => clips.nth(i).evaluate((v) => v.currentTime)).toBeGreaterThan(0.05);
     await expect.poll(() => clips.evaluateAll((list) => list.filter((v) => !v.paused).length)).toBe(1);
   }
@@ -143,7 +144,8 @@ test('mobile clip picker pauses the previous lesson and supports keyboard switch
   await page.goto('/#exploded-diagram');
   await expect(page.locator('#separation')).toBeVisible();
   await page.locator('.jump a[href="#videos"]').click();
-  const picker = page.locator('.reel-picker');
+  await page.locator('#more-tutorials > summary').click();
+  const picker = page.locator('#more-tutorials .reel-picker');
   await picker.getByRole('button', { name: 'Depth' }).press('Enter');
   const v = page.locator('#clip-depth video');
   await v.evaluate((el) => (el.muted = true));
@@ -152,5 +154,30 @@ test('mobile clip picker pauses the previous lesson and supports keyboard switch
   await picker.getByRole('button', { name: 'Heatmap' }).click();
   await expect(v).toHaveJSProperty('paused', true);
   await expect(page.locator('#clip-tip video')).toBeVisible();
-  await expect(page.locator('#videos video:visible')).toHaveCount(1);
+  await expect(page.locator('#more-tutorials video:visible')).toHaveCount(1);
+});
+
+test('most-viewed tutorials show each original post and its own TikTok metrics', async ({page})=>{
+  await page.goto('/#videos');
+  await expect(page.locator('#videos time')).toHaveAttribute('datetime','2026-12-12');
+  const cards=page.locator('#top-posts portfolio-lesson');
+  const posts=[
+    ['7713034999129296142','177.4K','8,896','1,308','13.9K'],
+    ['7709719316576505102','162.6K','14.5K','2,855','16.7K'],
+    ['7715549336922262798','111.9K','10.1K','1,759','11.4K'],
+  ];
+  for (const [index,[id,...counts]] of posts.entries()){
+    const card=cards.nth(index);
+    await expect(card.locator('a[href*="tiktok.com"]')).toHaveAttribute('href','https://www.tiktok.com/@oddblockstudios/video/'+id);
+    await expect(card.locator('dt')).toHaveText(['Views','Saves','Shares','Likes']);
+    await expect(card.locator('dd')).toHaveText(counts);
+    await expect(card.locator('video')).toHaveJSProperty('paused',true);
+  }
+  await expect(page.locator('#more-tutorials dl')).toHaveCount(0);
+  await page.setViewportSize({width:320,height:780});
+  for(const choice of ['VFX','Players','Rage quit']){
+    await page.locator('#top-posts').getByRole('button',{name:choice,exact:true}).click();
+    await expect(page.locator('#top-posts dd:visible')).toHaveCount(4);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
 });

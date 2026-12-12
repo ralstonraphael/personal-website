@@ -148,3 +148,5 @@ Ralston approved the Astro plan and the Ramp prototype and Oddblock profile upda
 Test the new review flow, saved motion preference and 3D controls first. Integrate the bay, project navigation and interactive examples. Inspect both themes on desktop and phone, including reduced motion and the portable build. Keep release separate.
 
 Test the three studies and clip gallery, integrate the original radio and tutorial excerpts, then check narrow layouts, accessible names, and playback offline.
+
+Verify posts against the Popular grid and creator analytics, test the post IDs and metrics, then review the video gallery online and offline.

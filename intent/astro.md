@@ -9,3 +9,7 @@ Let a visitor understand the Ramp prototype by correcting a single invented dead
 ## More modeling skills and videos
 
 Show outlining and exploded diagrams alongside the Depth Method. Give visitors a choice of short lessons from the creator’s work.
+
+## Popular TikTok tutorials
+
+Rank educational videos by public views. Each selected post should show its own views, saves, shares and likes and link to TikTok.

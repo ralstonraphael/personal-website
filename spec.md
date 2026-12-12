@@ -151,3 +151,5 @@ A project may now be a `prototype`, with a corresponding skill level of `used_in
 A broad rule drops a real Friday deadline. Only a rule that passes all three fictional cases can reach approval. The radio view supports a split slider and a rotatable surface. Motion can be paused and respects system settings.
 
 Each radio study accepts keyboard and touch input. Three local clips have independent controls. Only one may play at a time. Show a text alternative for each lesson.
+
+Display a dated snapshot with TikTok’s displayed precision. Keep earlier examples separate from the ranked videos and their metrics.
