@@ -5,3 +5,7 @@ Visitors should see what Ralston does, try his work and check the evidence in a 
 ## Motion and clarity
 
 Let a visitor understand the Ramp prototype by correcting a single invented deadline. Make each project feel distinct and easy to use with a pointer, keyboard or touch. Preserve the approved profile and portrait.
+
+## More modeling skills and videos
+
+Show outlining and exploded diagrams alongside the Depth Method. Give visitors a choice of short lessons from the creator’s work.

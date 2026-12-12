@@ -57,6 +57,8 @@ test('portfolio topics, theme continuity and local-only search', async ({ page }
   for (const [query, phrase] of [
     ['How does he use AI today to build Roblox games?', 'Oddblock'],
     ['What is the Depth Method?', 'depth map'],
+    ['How does outlining help?', 'silhouette'],
+    ['What is an exploded diagram?', 'parts'],
     ['Does he use Luau at Oddblock?', 'Luau'],
   ]) {
     await page.locator('#question').fill(query);
@@ -88,13 +90,48 @@ test('motion preference and interactive work on a phone', async ({ page }) => {
 test('tutorial starts on request with captions and pauses offscreen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#videos');
-  const video = page.locator('#videos video');
+  const video = page.locator('#videos video').first();
   await expect(page.locator('#motion')).toBeHidden();
   await expect(video).toHaveJSProperty('paused', true);
   await video.evaluate((v) => (v.muted = true));
+  await page.locator('#videos summary').first().click();
   await page.getByRole('button', { name: /Generate the new icon/ }).click();
   await expect.poll(() => video.evaluate((v) => v.textTracks[0]?.cues?.length)).toBe(14);
   await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(12.25);
   await page.locator('h1').scrollIntoViewIfNeeded();
   await expect(video).toHaveJSProperty('paused', true);
+});
+
+for (const width of [320, 1280]) {
+  test('explore all three modeling skills at ' + width, async ({page})=>{
+    await page.setViewportSize({width, height: 840});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('/#method');
+    await page.getByRole('button',{name:'Outlining',exact:true}).click();
+    await expect(page.locator('#trace')).toBeVisible();
+    await page.locator('#trace').press('Home');
+    await expect(page.locator('#trace')).toHaveValue('0');
+    await page.getByRole('button',{name:'Exploded diagram',exact:true}).click();
+    await expect(page.locator('#pieces image')).toHaveCount(6);
+    await page.locator('#separation').press('Home');
+    await expect(page.locator('#separation')).toHaveValue('0');
+    await page.locator('#separation').press('End');
+    await expect(page.locator('#separation')).toHaveValue('100');
+    await page.getByRole('button',{name:'The Depth Method',exact:true}).click();
+    await expect(page.locator('#depth')).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+test('three lessons play on demand, one at a time',async ({page})=>{
+  await page.setViewportSize({width:1440,height:950});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#videos');
+  const clips=page.locator('#videos video');
+  await expect(clips).toHaveCount(3);
+  await clips.evaluateAll(list=>list.forEach(v=>v.muted=true));
+  for (let i=0;i<3;i++){
+    await page.locator('#videos .cover-play').nth(i).click();
+    await expect.poll(()=>clips.nth(i).evaluate(v=>v.currentTime)).toBeGreaterThan(.05);
+    await expect.poll(()=>clips.evaluateAll(list=>list.filter(v=>!v.paused).length)).toBe(1);
+  }
 });
