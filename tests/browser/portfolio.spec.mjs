@@ -157,27 +157,30 @@ test('mobile clip picker pauses the previous lesson and supports keyboard switch
   await expect(page.locator('#more-tutorials video:visible')).toHaveCount(1);
 });
 
-test('most-viewed tutorials show each original post and its own TikTok metrics', async ({page})=>{
+test('most-viewed tutorials show each original post and its own TikTok metrics', async ({ page }) => {
   await page.goto('/#videos');
-  await expect(page.locator('#videos time')).toHaveAttribute('datetime','2026-12-12');
-  const cards=page.locator('#top-posts portfolio-lesson');
-  const posts=[
-    ['7713034999129296142','177.4K','8,896','1,308','13.9K'],
-    ['7709719316576505102','162.6K','14.5K','2,855','16.7K'],
-    ['7715549336922262798','111.9K','10.1K','1,759','11.4K'],
+  await expect(page.locator('#videos time')).toHaveAttribute('datetime', '2026-12-12');
+  const cards = page.locator('#top-posts portfolio-lesson');
+  const posts = [
+    ['7713034999129296142', '177.4K', '8,896', '1,308', '13.9K'],
+    ['7709719316576505102', '162.6K', '14.5K', '2,855', '16.7K'],
+    ['7715549336922262798', '111.9K', '10.1K', '1,759', '11.4K'],
   ];
-  for (const [index,[id,...counts]] of posts.entries()){
-    const card=cards.nth(index);
-    await expect(card.locator('a[href*="tiktok.com"]')).toHaveAttribute('href','https://www.tiktok.com/@oddblockstudios/video/'+id);
-    await expect(card.locator('dt')).toHaveText(['Views','Saves','Shares','Likes']);
+  for (const [index, [id, ...counts]] of posts.entries()) {
+    const card = cards.nth(index);
+    await expect(card.locator('a[href*="tiktok.com"]')).toHaveAttribute(
+      'href',
+      'https://www.tiktok.com/@oddblockstudios/video/' + id,
+    );
+    await expect(card.locator('dt')).toHaveText(['Views', 'Saves', 'Shares', 'Likes']);
     await expect(card.locator('dd')).toHaveText(counts);
-    await expect(card.locator('video')).toHaveJSProperty('paused',true);
+    await expect(card.locator('video')).toHaveJSProperty('paused', true);
   }
   await expect(page.locator('#more-tutorials dl')).toHaveCount(0);
-  await page.setViewportSize({width:320,height:780});
-  for(const choice of ['VFX','Players','Rage quit']){
-    await page.locator('#top-posts').getByRole('button',{name:choice,exact:true}).click();
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const choice of ['VFX', 'Players', 'Rage quit']) {
+    await page.locator('#top-posts').getByRole('button', { name: choice, exact: true }).click();
     await expect(page.locator('#top-posts dd:visible')).toHaveCount(4);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   }
 });

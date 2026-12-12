@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import snapshot from '../data/tiktok.json';
 import depth from '../data/depth.json';
 import tip from '../data/tip.json';
 interface Props {
@@ -34,6 +35,7 @@ const cues = [
 const lessons = [
   {
     slug: 'icons',
+    picker: 'Icons',
     poster: 'tiktok-roblox-icons',
     title: 'Match an icon set',
     description:
@@ -44,6 +46,7 @@ const lessons = [
   },
   {
     slug: 'depth',
+    picker: 'Depth',
     poster: 'depth',
     title: 'Read a depth map',
     description:
@@ -52,6 +55,7 @@ const lessons = [
   },
   {
     slug: 'tip',
+    picker: 'Heatmap',
     poster: 'tip',
     title: 'Test a tutorial',
     description:
@@ -59,9 +63,15 @@ const lessons = [
     ...tip,
   },
 ];
-const time = (s: number) => '00:00:' + s.toFixed(3).padStart(6, '0');
-const timestamp = (s: number) => '0:' + String(Math.floor(s)).padStart(2, '0');
-const vtt = (lesson: (typeof lessons)[number]) =>
+const collections = [
+  { id: 'top-posts', items: snapshot.posts },
+  { id: 'more-tutorials', items: lessons },
+];
+const metrics = ['Views', 'Saves', 'Shares', 'Likes'] as const;
+const two = (n: number) => String(n).padStart(2, '0');
+const timestamp = (s: number) => Math.floor(s / 60) + ':' + two(Math.floor(s) % 60);
+const time = (s: number) => '00:' + two(Math.floor(s / 60)) + ':' + (s % 60).toFixed(3).padStart(6, '0');
+const vtt = (lesson: (typeof lessons)[number] | (typeof snapshot.posts)[number]) =>
   'data:text/vtt;charset=utf-8,' +
   encodeURIComponent(
     'WEBVTT\n\n' +
@@ -81,79 +91,136 @@ const vtt = (lesson: (typeof lessons)[number]) =>
 
 <section id="videos" aria-labelledby="video-heading">
   <div class="eyebrow">
-    TikTok <b>·</b> Video tutorials
+    TikTok <b>·</b> AI for Roblox developers
   </div>
   <div class="section-head">
     <h3 id="video-heading">
-      How I build <em>with AI</em>
+      Most viewed <em>tutorials</em>
     </h3>
     <a class="line" href={href}>
       @oddblockstudios <Icon name="out" size={16} />
     </a>
   </div>
-  <div class="reel-picker" role="group" aria-label="Choose a video" hidden>
-    {['Icons', 'Depth', 'Heatmap'].map((label, i) => (
-      <button
-        type="button"
-        aria-controls={'clip-' + lessons[i].slug}
-        aria-pressed={i === 0 ? 'true' : 'false'}
-      >
-        {label}
-      </button>
-    ))}
+  <div class="snapshot">
+    TikTok counts as of{' '}
+    <time datetime={snapshot.checked}>
+      {new Date(snapshot.checked + 'T00:00:00Z').toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })}
+    </time>
   </div>
-  <div class="lessons">
-    {lessons.map((lesson) => (
-      <portfolio-lesson id={'clip-' + lesson.slug} data-duration={lesson.duration}>
-        <div class="player">
-          <video
-            width="432"
-            height="768"
-            playsinline
-            controls
-            preload="none"
-            aria-label={lesson.title}
-            poster={'./media/' + lesson.poster + '.webp'}
-            src={'./media/' + lesson.slug + '.mp4'}
-          >
-            <track kind="captions" label="English" srclang="en" src={vtt(lesson)} default />
-            <a href={'./media/' + lesson.slug + '.mp4'}>Watch {lesson.title}</a>
-          </video>
-          <button
-            class="cover-play"
-            type="button"
-            hidden
-            aria-label={'Play ' + lesson.title + ' ' + timestamp(Math.round(lesson.duration))}
-          >
-            <span>
-              <Icon name="play" size={19} />
-            </span>
-            <small>{timestamp(Math.round(lesson.duration))}</small>
-          </button>
+  {collections.map(({ id, items }) => {
+    const Group = id === 'top-posts' ? 'div' : 'details';
+    return (
+      <Group id={id} class="collection">
+        {id === 'more-tutorials' && (
+          <summary>
+            More video tutorials <Icon name="plus" size={20} />
+          </summary>
+        )}
+        <div class="reel-picker" role="group" aria-label="Choose a video" hidden>
+          {items.map(({ picker: label, slug }, i) => (
+            <button
+              type="button"
+              aria-controls={'clip-' + slug}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <div class="guide">
-          <h4>{lesson.title}</h4>
-          <p>{lesson.description}</p>
-          <div role="status"></div>
-          <details>
-            <summary>
-              Chapters &amp; transcript <Icon name="plus" size={16} />
-            </summary>
-            <div class="chapters" role="group" aria-label={'Chapters for ' + lesson.title} hidden>
-              {lesson.chapters.map(([start, label]) => (
-                <button type="button" data-start={start}>
-                  <span class="stamp-time">{timestamp(Number(start))}</span>
-                  <span>{label}</span>
-                  <Icon name="play" size={14} />
+        <div class="lessons">
+          {items.map((lesson) => (
+            <portfolio-lesson id={'clip-' + lesson.slug} data-duration={lesson.duration}>
+              <div class="player">
+                <video
+                  width="432"
+                  height="768"
+                  playsinline
+                  controls
+                  preload="none"
+                  aria-label={lesson.title}
+                  poster={'./media/' + ('poster' in lesson ? lesson.poster : lesson.slug) + '.webp'}
+                  src={'./media/' + lesson.slug + '.mp4'}
+                >
+                  <track
+                    kind="captions"
+                    label="English"
+                    srclang="en"
+                    src={vtt(lesson)}
+                    default={!('metrics' in lesson)}
+                  />
+                  <a href={'./media/' + lesson.slug + '.mp4'}>Watch {lesson.title}</a>
+                </video>
+                <button
+                  class="cover-play"
+                  type="button"
+                  hidden
+                  aria-label={
+                    'Play ' +
+                    lesson.title +
+                    ' ' +
+                    timestamp('metrics' in lesson ? lesson.duration : Math.round(lesson.duration))
+                  }
+                >
+                  <span>
+                    <Icon name="play" size={19} />
+                  </span>
+                  <small>
+                    {timestamp('metrics' in lesson ? lesson.duration : Math.round(lesson.duration))}
+                  </small>
                 </button>
-              ))}
-            </div>
-            <p>{lesson.cues.map((c) => c[1]).join(' ')}</p>
-          </details>
+              </div>
+              <div class="guide">
+                {'metrics' in lesson && (
+                  <dl aria-label={lesson.title + ' on TikTok'} class="metrics">
+                    {metrics.map((label) => (
+                      <div>
+                        <dt>
+                          <Icon name={label} size={14} />
+                          {label}
+                        </dt>
+                        <dd>{lesson.metrics[label]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                <h4>
+                  {'id' in lesson ? (
+                    <a href={href + '/video/' + lesson.id} aria-label={lesson.title + ' on TikTok'}>
+                      {lesson.title} <Icon name="out" size={16} />
+                    </a>
+                  ) : (
+                    lesson.title
+                  )}
+                </h4>
+                <p>{lesson.description}</p>
+                <div role="status"></div>
+                <details>
+                  <summary>
+                    Chapters &amp; transcript <Icon name="plus" size={16} />
+                  </summary>
+                  <div class="chapters" role="group" aria-label={'Chapters for ' + lesson.title} hidden>
+                    {lesson.chapters.map(([start, label]) => (
+                      <button type="button" data-start={start}>
+                        <span class="stamp-time">{timestamp(Number(start))}</span>
+                        <span>{label}</span>
+                        <Icon name="play" size={14} />
+                      </button>
+                    ))}
+                  </div>
+                  <p>{lesson.cues.map((c) => c[1]).join(' ')}</p>
+                </details>
+              </div>
+            </portfolio-lesson>
+          ))}
         </div>
-      </portfolio-lesson>
-    ))}
-  </div>
+      </Group>
+    );
+  })}
 </section>
 <script is:inline>
   (() => {
@@ -246,33 +313,151 @@ const vtt = (lesson: (typeof lessons)[number]) =>
       }
     }
     customElements.define('portfolio-lesson', PortfolioLesson);
-    const picker = document.querySelector('.reel-picker');
-    const picks = [...picker.querySelectorAll('button')];
-    const lessons = picks.map((b) => document.getElementById(b.getAttribute('aria-controls')));
-    const phone = matchMedia('(max-width: 560px)');
-    let selected = 0;
-    function showSelected() {
-      picker.hidden = !phone.matches;
-      lessons.forEach((lesson, i) => {
-        const visible = i === selected || !phone.matches;
-        if (!visible) lesson.querySelector('video').pause();
-        lesson.hidden = !visible;
-        picks[i].setAttribute('aria-pressed', String(i === selected));
-      });
+    for (const picker of document.querySelectorAll('.reel-picker')) {
+      const picks = [...picker.querySelectorAll('button')];
+      const lessons = picks.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+      const phone = matchMedia('(max-width: 560px)');
+      let selected = 0;
+      function showSelected() {
+        picker.hidden = !phone.matches;
+        lessons.forEach((lesson, i) => {
+          const visible = i === selected || !phone.matches;
+          if (!visible) lesson.querySelector('video').pause();
+          lesson.hidden = !visible;
+          picks[i].setAttribute('aria-pressed', String(i === selected));
+        });
+      }
+      picks.forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            selected = i;
+            showSelected();
+          }),
+      );
+      phone.addEventListener('change', showSelected);
+      showSelected();
     }
-    picks.forEach(
-      (button, i) =>
-        (button.onclick = () => {
-          selected = i;
-          showSelected();
-        }),
-    );
-    phone.addEventListener('change', showSelected);
-    showSelected();
+    const extra = document.getElementById('more-tutorials');
+    extra.addEventListener('toggle', () => {
+      if (!extra.open) extra.querySelectorAll('video').forEach((el) => el.pause());
+    });
   })();
 </script>
 
 <style>
+  .snapshot {
+    font-size: 14px;
+    color: var(--fade);
+    margin-top: 14px;
+  }
+  #more-tutorials {
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+  #more-tutorials > summary {
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 520;
+    padding: 22px 0 0;
+  }
+  #more-tutorials .lessons {
+    margin-top: 22px;
+  }
+  #top-posts .guide {
+    padding-top: 0;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 20px 0;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  .metrics div {
+    text-align: center;
+    min-width: 0;
+  }
+  .metrics div + div {
+    border-left: 1px solid var(--border);
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--fade);
+  }
+  dd {
+    margin: 3px 0 0;
+    font-size: clamp(16px, 1.85cqi, 21px);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    font-weight: 580;
+  }
+  .guide h4 a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+  }
+  .guide h4 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @container (max-width:750px) {
+    .metrics {
+      margin-top: 0;
+    }
+    #top-posts .guide h4 {
+      font-size: 20px;
+    }
+  }
+  @container (max-width:510px) {
+    #videos .metrics {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+    }
+    .snapshot {
+      font-size: 13px;
+      margin-top: 7px;
+    }
+    #top-posts .player {
+      width: min(100%, 250px, clamp(180px, calc((100svh - 390px) * 0.5625), 250px));
+    }
+    #video-heading {
+      font-size: clamp(34px, 10cqi, 44px);
+    }
+    @media (max-width: 560px) {
+      .snapshot {
+        margin-top: 4px;
+      }
+    }
+    #top-posts portfolio-lesson {
+      gap: 15px;
+    }
+    #top-posts .reel-picker {
+      margin-top: 13px;
+    }
+    #videos .section-head {
+      gap: 5px;
+    }
+  }
+  @media (max-width: 560px) {
+    #videos {
+      scroll-margin-top: 35px;
+      padding-top: 30px;
+    }
+  }
+  @container (max-width:300px) {
+    dt {
+      font-size: 11px;
+      gap: 2px;
+    }
+  }
+
   #videos {
     display: block;
     container-type: inline-size;

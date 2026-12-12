@@ -1,0 +1,102 @@
+{
+  "checked": "2026-12-12",
+  "posts": [
+    {
+      "id": "7713034999129296142",
+      "slug": "rage",
+      "picker": "Rage quit",
+      "title": "Rage Quit Test",
+      "description": "What happens if a player leaves mid-purchase? I ask Claude to quit at awkward moments, rejoin and check what the player lost.",
+      "duration": 11.966667,
+      "metrics": { "Views": "177.4K", "Saves": "8,896", "Shares": "1,308", "Likes": "13.9K" },
+      "chapters": [
+        [0, "Choose the worst moment"],
+        [3.38, "Interrupt a purchase or reward"],
+        [8.98, "Rejoin and check for losses"]
+      ],
+      "cues": [
+        [0, "Tell your Claude agent to leave your game"],
+        [1.7, "at the worst possible moments."],
+        [3.38, "Halfway through a purchase,"],
+        [4.68, "in the middle of a crate roll,"],
+        [5.94, "right as a boss dies,"],
+        [7.36, "one second after reward,"],
+        [8.98, "then rejoin and fix everything"],
+        [10.7, "the player lost."]
+      ]
+    },
+    {
+      "id": "7709719316576505102",
+      "slug": "players",
+      "picker": "Players",
+      "title": "Fake Player Test",
+      "description": "I give four AI agents different play styles. One tries to skip everything. Another quits the moment the game gets boring.",
+      "duration": 16.438,
+      "metrics": { "Views": "162.6K", "Saves": "14.5K", "Shares": "2,855", "Likes": "16.7K" },
+      "chapters": [
+        [0, "Set up simulated players"],
+        [3.4, "Give each player a different goal"],
+        [11.64, "Review what breaks"]
+      ],
+      "cues": [
+        [0, "Tell your Claude agent to deploy"],
+        [1.44, "Sonnet subagents as fake players."],
+        [3.4, "A speedrunner trying to skip everything,"],
+        [5.34, "a hacker trying to get free stuff from the shop,"],
+        [7.6, "a little kid mashing every button,"],
+        [9.38, "and a player who quits the second they get bored."],
+        [11.64, "Have each one try to break the game,"],
+        [13.32, "then fix everything they find"],
+        [14.68, "before a real player does."]
+      ]
+    },
+    {
+      "id": "7715549336922262798",
+      "slug": "vfx",
+      "picker": "VFX",
+      "title": "White Layer Method",
+      "description": "I build a lightning effect from four white layers. Tinting them in Roblox lets me reuse the same animation for fire or poison.",
+      "duration": 60.533333,
+      "metrics": { "Views": "111.9K", "Saves": "10.1K", "Shares": "1,759", "Likes": "11.4K" },
+      "chapters": [
+        [0, "Watch the effect in slow motion"],
+        [19.04, "Draw an effect with code"],
+        [33.86, "Stack four white layers"],
+        [43.82, "Reuse the effect with new colors"],
+        [55.86, "Watch the finished animation"]
+      ],
+      "cues": [
+        [0, "I’m about to share with you a method"],
+        [1.16, "I call the white layer method"],
+        [2.88, "that allows Claude to draw"],
+        [4.5, "anime-style VFX in your Roblox game"],
+        [6.82, "that look like this."],
+        [8.86, "And here’s the same thing slowed down."],
+        [11.54, "So historically, if you ask an image generator"],
+        [13.84, "for an effect, you get a sticker"],
+        [15.56, "or just a flat picture with one color"],
+        [17.72, "and it just sits there."],
+        [19.04, "So paste this prompt exactly"],
+        [20.54, "and Claude will download PhotoCraft"],
+        [22.34, "and basically draw your image with code."],
+        [24.8, "So PhotoCraft is basically a free version"],
+        [27.42, "of Photoshop and Claude can control it."],
+        [30.5, "It’s free, it’s open source,"],
+        [32.2, "and it has a CLI."],
+        [33.86, "So Claude will draw every effect as four white layers,"],
+        [36.22, "a glow, a rim, the middle, and a thin hot core."],
+        [38.78, "The game tints each and then stacks them"],
+        [41.1, "on top of each other and that’s one effect."],
+        [43.82, "What this means for Roblox development"],
+        [45.26, "is that you draw an effect once"],
+        [46.72, "and it works as lightning, fire, poison,"],
+        [49.46, "or anything you want."],
+        [50.58, "And what Claude’s doing is it’s basically"],
+        [51.94, "drawing every single frame for you"],
+        [53.38, "so you can get these animated VFX."],
+        [55.86, "And here’s the final product."],
+        [58.3, "If you enjoyed this tip, follow for more."]
+      ]
+    }
+  ]
+}
