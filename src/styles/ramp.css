@@ -168,7 +168,7 @@ skill-replay {
 .phase {
   display: flex;
   flex-direction: column;
-  min-height: 340px;
+  min-height: 380px;
 }
 .phase[hidden],
 .phase [hidden] {
@@ -434,7 +434,7 @@ skill-replay {
     margin: 12px 0 20px;
   }
   .phase {
-    min-height: 330px;
+    min-height: 394px;
   }
   .example div,
   .choices label {
@@ -456,12 +456,12 @@ skill-replay {
   }
 }
 @container (width < 331px) {
-  .pair:has([data-step='3']) {
+  .pair:has([data-step='4']) {
     flex-direction: column-reverse;
     align-items: stretch;
   }
   .phase {
-    min-height: 370px;
+    min-height: 426px;
   }
   .replay-shell {
     padding: 16px;
@@ -602,4 +602,113 @@ skill-replay {
   font-weight: 600;
   font-size: 12px;
   margin-bottom: 3px;
+}
+#ramp .project-copy a {
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  white-space: nowrap;
+}
+#ramp .project-copy a svg {
+  display: inline;
+  margin-left: 0.08em;
+}
+.ranker {
+  margin: auto 0;
+  padding: 18px 0 22px;
+}
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #536057;
+}
+.sort span {
+  margin-right: auto;
+}
+.sort button {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 13px;
+  border-radius: 100px;
+}
+.sort button[aria-pressed='false'] {
+  background: #eff3ed;
+  color: #274935;
+}
+.sort button[aria-pressed='false']:hover {
+  background: #dde9da;
+}
+.patterns {
+  margin: 18px 0;
+}
+.pattern + .pattern {
+  margin-top: 16px;
+}
+.pattern > div:first-child {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  color: #536057;
+  font-variant-numeric: tabular-nums;
+}
+.pattern strong {
+  color: var(--moss);
+  margin-right: auto;
+  font-size: clamp(14px, 3.3cqw, 16px);
+  font-weight: 555;
+}
+.pattern span {
+  white-space: nowrap;
+}
+.meter {
+  margin-top: 8px;
+  background: #eaf0e8;
+  height: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.meter:after {
+  content: '';
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: #258357;
+  transform-origin: left;
+  transform: scaleX(var(--laptops));
+  transition: transform 0.36s ease-out;
+}
+.pattern[data-laptops='1'] .meter:after {
+  background: #81938a;
+}
+.patterns[data-metric='failures'] .meter:after {
+  transform: scaleX(var(--failures));
+}
+.patterns[data-metric='failures'] span:first-of-type,
+.patterns[data-metric='laptops'] span:last-of-type {
+  color: var(--moss);
+  font-weight: 620;
+}
+@container (400px <= width < 470px) {
+  .phase {
+    min-height: 430px;
+  }
+}
+@container (width < 470px) {
+  .pattern > div:first-child {
+    flex-wrap: wrap;
+    gap: 3px 10px;
+  }
+  .pattern strong {
+    width: 100%;
+  }
+  .sort button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .sort {
+    font-size: 13px;
+  }
 }

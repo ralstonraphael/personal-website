@@ -33,7 +33,7 @@
       "title": "AI Product Operations Intern",
       "dates": "2026-05 to 2026-10",
       "location": "New York",
-      "scope": "Measured how employees used Glass, Ramp's internal AI platform, and prototyped a way for skill owners to review prompt improvements.",
+      "scope": "Built the Langfuse telemetry pipeline for Glass, Ramp’s AI workspace, with an engineer. Prototyped a review tool for Dojo skill owners.",
       "source": "https://ralstonraphael.github.io/personal-website/",
       "ownerReview": "approved",
       "metrics": [
@@ -260,14 +260,15 @@
         "approval gates"
       ],
       "evidence": [
+        "https://ramp.com/glass",
         "https://ralstonraphael.github.io/personal-website/"
       ],
-      "evidenceNote": "Employer work: the only public evidence is his own site. Keep details at the level the site states.",
-      "whatIsThis": "The tool grouped recurring AI mistakes, suggested a prompt edit and replayed past examples for the skill owner to review. It did not reach production.",
-      "whyThisChoice": "Owners could compare the proposed edit with examples and decide without having to open a pull request.",
+      "evidenceNote": "Ramp’s public page describes Glass. Ralston’s account covers his telemetry work and the separate review prototype.",
+      "whatIsThis": "Dojo is Ramp’s library of shared AI skills. The prototype grouped Glass agent failures by skill across laptops and alerted owners to recurring problems. Owners could test a suggested edit on past examples and approve it without a GitHub pull request. The loop did not reach production.",
+      "whyThisChoice": "Updating a Dojo skill meant opening a GitHub pull request. People often made a copy or quietly corrected the output instead. Sending the owner a tested suggestion made it easier to maintain one shared skill.",
       "whatBreaks": "An edit can pass every saved example and still fail on a case nobody logged.",
-      "whatILearned": "Most agent failures were the same few patterns repeating; mining traces found them faster than reading complaints.",
-      "role": "Ralston designed the review workflow and built the frontend. An engineering partner built the backend."
+      "whatILearned": "A skill owner might never see an error that other people quietly correct. Counting affected laptops helps distinguish a widespread problem from one person hitting the same issue repeatedly.",
+      "role": "Ralston built the Langfuse telemetry pipeline for Glass, Ramp’s AI workspace, with help from an engineer. He designed the review workflow and built its frontend. His engineering partner built the prototype backend."
     },
     {
       "id": "field-sms-agent",

@@ -47,7 +47,7 @@ test('a regression must be revised before approval', async ({ page }) => {
   await expect(page.locator('[data-outcome]')).toContainText('approved');
   await press('Start over');
   await expect(demo.locator('.phase:visible')).toContainText('Open owner alert');
-  await expect(demo.getByRole('button',{name:'Laptops'})).toHaveAttribute('aria-pressed','true');
+  await expect(demo.getByRole('button', { name: 'Laptops' })).toHaveAttribute('aria-pressed', 'true');
 });
 test('keyboard navigation on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 812 });
@@ -71,12 +71,14 @@ test('portfolio topics, theme continuity and local-only search', async ({ page }
     ['How does he use AI today to build Roblox games?', 'Oddblock'],
     ['What is the Depth Method?', 'depth map'],
     ['What did he build for Glass?', 'Langfuse'],
+    ['Did he use Langfuse at Ramp?', 'Glass'],
     ['Why did Dojo need a maintenance loop?', 'GitHub'],
     ['What is the self-improving skill loop?', 'prototype'],
     ['How does outlining help?', 'silhouette'],
     ['What is an exploded diagram?', 'parts'],
     ['Does he use Luau at Oddblock?', 'Luau'],
   ]) {
+    await expect(page.locator('#ask-btn')).toBeEnabled();
     await page.locator('#question').fill(query);
     await page.locator('#question').press('Enter');
     await expect(page.locator('#answer')).toContainText(phrase);
@@ -91,7 +93,13 @@ test('motion preference and interactive work on a phone', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await page.locator('.jump a[href="#ramp"]').click();
-  for (const name of ['Open owner alert','Review suggested fix', 'Test on 3 notes', 'Approve rule', 'Start over']) {
+  for (const name of [
+    'Open owner alert',
+    'Review suggested fix',
+    'Test on 3 notes',
+    'Approve rule',
+    'Start over',
+  ]) {
     await page.getByRole('button', { name, exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }

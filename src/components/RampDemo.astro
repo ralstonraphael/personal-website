@@ -6,7 +6,22 @@ const notes = [
   { task: 'Book a meeting room', due: '' },
   { task: 'Share the budget by Friday', due: 'Friday' },
 ];
-const stages = 4;
+const stages = [
+  'Glass telemetry',
+  'Dojo owner alert',
+  'Suggested edit',
+  'Replay results',
+  'Owner decision',
+];
+// Fictional failure counts per affected laptop for one shared skill.
+const patterns = [
+  { label: 'Invented deadline', counts: [2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] },
+  { label: 'Misspelled nickname', counts: [25] },
+].map(({ label, counts }) => ({
+  label,
+  laptops: counts.length,
+  failures: counts.reduce((sum, n) => sum + n, 0),
+}));
 ---
 
 <article id="ramp" aria-labelledby="ramp-title">
@@ -33,37 +48,92 @@ const stages = 4;
     <h3 id="ramp-title">
       Self-Improving <em>Skills</em>
     </h3>
-    <p>How do you stop an AI from making the same mistake twice?</p>
+    <p>Everyone was building AI skills. Who would maintain them?</p>
     <p>
-      Our prototype spotted recurring errors and suggested new instructions for the AI. I designed the
-      review flow and built the frontend at Ramp. My engineering partner built the backend.
+      Dojo is Ramp’s library of shared skills. Fixing one meant opening a GitHub pull request. It was
+      often easier to make another copy.
+    </p>
+    <p>
+      With help from an engineer, I built the Langfuse telemetry pipeline for agents in{' '}
+      <a href="https://ramp.com/glass">
+        Glass
+        <Icon name="out" size={14} />
+      </a>
+      , Ramp’s AI workspace. Our prototype grouped failures by skill. When the same issue surfaced across
+      laptops, it sent the owner a suggested fix.
     </p>
     <details>
       <summary>
-        What I learned <Icon name="plus" size={16} />
+        My role and what I learned <Icon name="plus" size={16} />
       </summary>
       <p>
-        A fix can pass yesterday’s tests and still break on a new example. That’s why I left the final
-        decision to the person who owns the skill.
+        I designed the review flow and built the frontend. My engineering partner built the backend. Ramp
+        released Glass in early access. Our skill maintenance loop remained a working prototype.
+      </p>
+      <p>
+        People quietly fixed mistakes the skill owner never saw. Showing the owner how widely a mistake
+        recurred gave them a reason to update the shared skill.
       </p>
     </details>
   </div>
   <skill-replay role="region" aria-label="Try the review workflow with fictional meeting notes">
-    <div class="replay-shell">
+    <div class="replay-shell" data-stages={JSON.stringify(stages)}>
       <div class="replay-top">
         <span>
-          <Icon name="spark" size={16} /> Interactive demo
+          <Icon name="spark" size={16} /> <span data-stage>{stages[0]}</span>
         </span>
-        <span class="stage">01 / 04</span>
+        <span class="stage">01 / 0{stages.length}</span>
       </div>
       <div class="segments" aria-hidden="true">
-        {Array.from({ length: stages }, (_, i) => (
+        {Array.from({ length: stages.length }, (_, i) => (
           <i class:list={{ done: i === 0 }}></i>
         ))}
       </div>
       <section class="phase">
-        <h4 tabindex="-1">The AI invented a deadline.</h4>
-        <p>No one mentioned a date in this meeting note.</p>
+        <h4 tabindex="-1">Which mistake is widespread?</h4>
+        <p>Meeting notes skill · Simulated Langfuse data</p>
+        <div class="ranker">
+          <div class="sort" role="group" aria-label="Rank errors by">
+            <span>Rank by</span>
+            <button data-sort="failures" aria-pressed="false">
+              Failures
+            </button>
+            <button data-sort="laptops" aria-pressed="true">
+              Laptops
+            </button>
+          </div>
+          <div class="patterns" data-metric="laptops">
+            {patterns.map(({ label, failures, laptops }) => (
+              <div
+                class="pattern"
+                data-laptops={laptops}
+                data-failures={failures}
+                style={`--laptops:${laptops / Math.max(...patterns.map((p) => p.laptops))};--failures:${failures / Math.max(...patterns.map((p) => p.failures))}`}
+              >
+                <div>
+                  <strong>{label}</strong>
+                  <span>{failures} failures</span>
+                  <span>
+                    {laptops} {laptops === 1 ? 'laptop' : 'laptops'}
+                  </span>
+                </div>
+                <div class="meter"></div>
+              </div>
+            ))}
+          </div>
+          <p aria-live="polite" data-insight>
+            Invented deadlines affected 12 laptops. All 25 nickname errors came from just one.
+          </p>
+        </div>
+        <button data-step="1">
+          Open owner alert <Icon name="arrow" />
+        </button>
+      </section>
+      <section class="phase" hidden>
+        <h4 tabindex="-1">Your skill invented deadlines.</h4>
+        <p>
+          You own Meeting notes in Dojo. Across 12 laptops, the skill added 18 deadlines nobody requested.
+        </p>
         <div class="example">
           <div>
             <small>
@@ -88,13 +158,18 @@ const stages = 4;
             </span>
           </div>
         </div>
-        <button data-step="1">
-          Fix the deadline <Icon name="arrow" />
-        </button>
+        <div class="pair">
+          <button data-step="0" aria-label="Back to telemetry">
+            <Icon name="back" />
+          </button>
+          <button data-step="2">
+            Review suggested fix <Icon name="arrow" />
+          </button>
+        </div>
       </section>
       <section class="phase" hidden>
-        <h4 tabindex="-1">What should the AI do?</h4>
-        <p>Test the suggested rule or try a stricter one.</p>
+        <h4 tabindex="-1">Edit the Meeting notes skill</h4>
+        <p>Replay past notes with the suggested rule or try a stricter one.</p>
         <div class="choices" role="radiogroup" aria-label="Rules for setting deadlines">
           <label>
             <input type="radio" name="rule" value="explicit" checked />
@@ -108,10 +183,10 @@ const stages = 4;
           </label>
         </div>
         <div class="pair">
-          <button data-step="0" aria-label="Back to meeting note">
+          <button data-step="1" aria-label="Back to meeting note">
             <Icon name="back" />
           </button>
-          <button data-step="2">
+          <button data-step="3">
             Test on 3 notes <Icon name="play" size={15} />
           </button>
         </div>
@@ -134,8 +209,8 @@ const stages = 4;
           ))}
         </div>
         <div class="pair">
-          <button data-step="1">Change rule</button>
-          <button data-step="3">
+          <button data-step="2">Change rule</button>
+          <button data-step="4">
             Approve rule <Icon name="check" />
           </button>
         </div>
@@ -151,8 +226,8 @@ const stages = 4;
           Rule approved
         </h4>
         <p>
-          You kept the Friday deadline and removed both invented dates. Future notes will use the new rule
-          in this example.
+          In this demo, you updated the shared Meeting notes skill for everyone in Dojo without opening a
+          pull request or creating another copy.
         </p>
         <div class="approved">
           <Icon name="spark" />
@@ -163,15 +238,50 @@ const stages = 4;
         </button>
       </section>
     </div>
-    <small class="sample">Fictional meeting notes · Runs in your browser</small>
+    <small class="sample">Simulated data and notes · Runs in your browser</small>
   </skill-replay>
 </article>
 
 <script>
   const replay = document.querySelector('skill-replay')!;
   const steps = Array.from(replay.querySelectorAll<HTMLElement>('.phase'));
-  const approve = replay.querySelector<HTMLButtonElement>('[data-step="3"]')!;
+  const approve = replay.querySelector<HTMLButtonElement>('[data-step="4"]')!;
   const explicit = replay.querySelector<HTMLInputElement>('[value="explicit"]')!;
+  const stages: string[] = JSON.parse(
+    replay.querySelector<HTMLElement>('[data-stages]')!.dataset.stages!,
+  );
+  const chart = replay.querySelector<HTMLElement>('.patterns')!;
+  const rows = Array.from(chart.querySelectorAll<HTMLElement>('.pattern'));
+  const controls = replay.querySelectorAll<HTMLButtonElement>('[data-sort]');
+  function rank(metric: string) {
+    controls.forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.sort === metric)),
+    );
+    const top = rows.map((row) => row.offsetTop);
+    chart.dataset.metric = metric;
+    chart.append(...[...rows].sort((a, b) => Number(b.dataset[metric]) - Number(a.dataset[metric])));
+    if (
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      document.documentElement.dataset.motion !== 'off'
+    ) {
+      rows.forEach((row, i) => {
+        const dy = top[i] - row.offsetTop;
+        if (dy)
+          row.animate(
+            [
+              { transform: 'translateY(' + dy + 'px)', opacity: 0.3 },
+              { transform: 'none', opacity: 1 },
+            ],
+            { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' },
+          );
+      });
+    }
+    replay.querySelector('[data-insight]')!.textContent =
+      metric === 'failures'
+        ? 'One laptop accounts for all 25 nickname errors. The alert prioritizes issues across laptops.'
+        : 'Invented deadlines affected 12 laptops. All 25 nickname errors came from just one.';
+  }
+  controls.forEach((button) => button.addEventListener('click', () => rank(button.dataset.sort!)));
   const evaluateRule = () => {
     const cases = Array.from(replay.querySelectorAll<HTMLElement>('.case'));
     let score = 0;
@@ -200,14 +310,18 @@ const stages = 4;
     const button = (event.target as Element).closest<HTMLButtonElement>('[data-step]');
     if (!button) return;
     const next = Number(button.dataset.step);
-    if (next === 3 && approve.hidden) return;
-    if (next === 0) explicit.checked = true;
-    if (next === 2) evaluateRule();
+    if (next === 4 && approve.hidden) return;
+    if (next === 0) {
+      explicit.checked = true;
+      rank('laptops');
+    }
+    if (next === 3) evaluateRule();
     steps.forEach((el, i) => (el.hidden = i !== next));
     replay
       .querySelectorAll('.segments i')
       .forEach((segment, i) => segment.classList.toggle('done', i <= next));
-    replay.querySelector('.stage')!.textContent = '0' + (next + 1) + ' / 04';
+    replay.querySelector('.stage')!.textContent = '0' + (next + 1) + ' / 0' + steps.length;
+    replay.querySelector('[data-stage]')!.textContent = stages[next];
     steps[next].querySelector('h4')!.focus({ preventScroll: true });
     const box = replay.getBoundingClientRect();
     if (box.top < 64 || box.bottom - 41 > innerHeight)

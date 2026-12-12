@@ -6,7 +6,10 @@ const topics = [
     /\b(roblox|games?|oddblock|oblox|luau|spear the fish|ragdoll|blender|tik ?tok|oddblockstudios)\b/,
     'roblox-game',
   ],
-  [/\b(ramp|self.improving|skill.improvement|skill loop|langfuse)\b/, 'ramp-skill-loop'],
+  [
+    /\b(ramp|self.improving|skill.improvement|skill loop|langfuse|glass|dojo|skill maintenance|telemetry)\b/,
+    'ramp-skill-loop',
+  ],
   [/\b(flash report|retrieval|rag|pinecone)\b/, 'flash-report-ai'],
   [/\b(stone scraper|ollama|scraping)\b/, 'stone-scraper'],
   [/\b(mcp|moodle|model context protocol)\b/, 'moodle-mcp'],
@@ -79,12 +82,14 @@ export function matchProfile(question, slice) {
   );
   if (deferred)
     return result('Ralston has not prioritized ' + deferred.item + '. ' + deferred.why, ['notYet']);
+  const entry = topics.find(([pattern, id]) => pattern.test(q) && projects.some((p) => p.id === id));
+  const topicProject = projects.find((p) => p.id === entry?.[1]);
   // An employer name alone cannot substantiate an arbitrary skill claim.
   const tech = q.match(/\b(?:uses?|used|using|knows?|with|experience in) (\w+) (?:at|for|on|while)\b/);
   if (
     tech &&
     !['ai', 'agents', 'him'].includes(tech[1]) &&
-    !game?.stack?.some((x) => clean(x) === tech[1])
+    !topicProject?.stack?.some((x) => clean(x) === tech[1])
   )
     return decline();
   if (mail && /\b(contact|email|e mail|reach|in touch)\b/.test(q))
@@ -131,9 +136,7 @@ export function matchProfile(question, slice) {
   )
     return result(roleLine(current), [current.id]);
 
-  const entry = topics.find(([pattern, id]) => pattern.test(q) && projects.some((p) => p.id === id));
-  const project =
-    projects.find((p) => p.id === entry?.[1]) || projects.find((p) => has(p.name) || p.stack?.some(has));
+  const project = topicProject || projects.find((p) => has(p.name) || p.stack?.some(has));
   if (project) {
     const field = /\b(breaks?|limitations?|risks?|problems?)\b/.test(q)
       ? 'whatBreaks'
