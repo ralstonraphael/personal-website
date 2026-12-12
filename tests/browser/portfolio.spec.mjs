@@ -66,22 +66,35 @@ test('portfolio topics, theme continuity and local-only search', async ({ page }
   expect(sent).toEqual([]);
 });
 
-test('motion preference and interactive work on a phone', async ({page}) => {
-  await page.setViewportSize({width: 360, height: 760});
+test('motion preference and interactive work on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 });
   await page.goto('/');
   await page.locator('#motion').click();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-motion','off');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await page.locator('.jump a[href="#ramp"]').click();
-  for (const name of ['Fix the deadline','Test on 3 notes','Approve rule','Start over']) {
-    await page.getByRole('button',{name, exact:true}).click();
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  for (const name of ['Fix the deadline', 'Test on 3 notes', 'Approve rule', 'Start over']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }
   await page.locator('.jump a[href="#method"]').click();
-  await page.getByRole('button',{name:'3D point cloud'}).click();
+  await page.getByRole('button', { name: '3D point cloud' }).click();
   await expect(page.locator('radio-depth .count')).not.toBeEmpty();
   await page.locator('radio-depth canvas').press('ArrowLeft');
-  await page.getByRole('button',{name:'Reset 3D view'}).click();
-  await page.getByRole('button',{name:'Split'}).click();
+  await page.getByRole('button', { name: 'Reset 3D view' }).click();
+  await page.getByRole('button', { name: 'Split' }).click();
   await expect(page.locator('#depth')).toBeEnabled();
+});
+test('tutorial starts on request with captions and pauses offscreen', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#videos');
+  const video = page.locator('#videos video');
+  await expect(page.locator('#motion')).toBeHidden();
+  await expect(video).toHaveJSProperty('paused', true);
+  await video.evaluate((v) => (v.muted = true));
+  await page.getByRole('button', { name: /Generate the new icon/ }).click();
+  await expect.poll(() => video.evaluate((v) => v.textTracks[0]?.cues?.length)).toBe(14);
+  await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(12.25);
+  await page.locator('h1').scrollIntoViewIfNeeded();
+  await expect(video).toHaveJSProperty('paused', true);
 });

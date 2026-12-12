@@ -112,8 +112,7 @@ svg {
   color: var(--ink);
 }
 .landscape,
-.landscape img,
-.glints {
+.landscape img {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -135,31 +134,6 @@ svg {
 }
 [data-theme='dark'] .landscape picture:nth-child(2) img {
   opacity: 1;
-}
-.glints i {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  box-shadow:
-    0 0 7px white,
-    4px 0 #fffb,
-    -4px 0 #fffb,
-    0 -4px #fffb,
-    0 4px #fffb;
-  background: white;
-  animation: glint 5.5s both infinite;
-}
-@keyframes glint {
-  0%,
-  11%,
-  100% {
-    transform: scale(0.2);
-    opacity: 0;
-  }
-  5% {
-    transform: scale(0.85);
-    opacity: 1;
-  }
 }
 header,
 nav,
@@ -317,10 +291,15 @@ em {
   gap: 13px;
   margin-top: clamp(19px, 3.35vh, 40px);
 }
-.sound {
+.ambience {
+  display: flex;
+  gap: 8px;
   position: absolute;
   bottom: clamp(22px, 3vw, 46px);
   left: var(--gutter);
+}
+.sound,
+#motion {
   background: #07172dbd;
   backdrop-filter: blur(10px);
   border: 1px solid #fffa;
@@ -400,9 +379,7 @@ h4 {
 .studio {
   padding: clamp(38px, 5vw, 82px) 0;
 }
-.feature:first-of-type {
-  padding-top: clamp(34px, 4.3vw, 66px);
-}
+
 .eyebrow {
   gap: 10px;
   margin-bottom: 19px;
@@ -449,14 +426,12 @@ details[open] > summary svg {
   gap: 32px;
   margin-top: 37px;
 }
-.cover,
-.compare {
+.cover {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
 }
-.cover img,
-.compare img {
+.cover img {
   width: 100%;
   height: auto;
   display: block;
@@ -479,82 +454,9 @@ details[open] > summary svg {
   gap: 10px;
 }
 .games p,
-.archive-grid p,
-.social p {
+.archive-grid p {
   font-size: 16px;
   margin-top: 8px;
-}
-.compare {
-  --split: 50%;
-  background: #c7e5eb;
-  user-select: none;
-}
-.compare img + img {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 0 var(--split));
-}
-.compare span {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  color: white;
-  background: #101f33d9;
-  font: 12px var(--mono);
-  padding: 6px 10px;
-  border-radius: 8px;
-}
-.compare span + span {
-  left: auto;
-  right: 18px;
-}
-.rail {
-  position: absolute;
-  left: var(--split);
-  inset-block: 0;
-  width: 2px;
-  background: white;
-}
-.rail i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  padding: 10px;
-  background: white;
-  color: #101f33;
-  border-radius: 50%;
-  line-height: 1;
-  box-shadow: 0 2px 12px #081a3430;
-}
-#depth {
-  cursor: ew-resize;
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-}
-.compare:focus-within {
-  outline: 3px solid #ac5509;
-  outline-offset: 4px;
-}
-.social {
-  display: flex;
-  gap: 30px;
-  align-items: center;
-  padding: 24px 34px 24px 24px;
-  background: var(--wash);
-  border-radius: 22px;
-}
-.social img {
-  border-radius: 12px;
-  object-fit: cover;
-  object-position: 50% 36%;
-}
-.social a {
-  margin-left: auto;
 }
 .archive {
   margin-top: 48px;
@@ -721,14 +623,6 @@ footer {
   .role div {
     padding-left: 0;
   }
-  .social {
-    gap: 18px;
-    padding: 18px;
-  }
-  .social img {
-    width: 85px;
-    height: 110px;
-  }
 }
 @media (max-width: 720px) {
   #menu {
@@ -807,7 +701,6 @@ footer {
     gap: 7px;
   }
   .sound {
-    bottom: 22px;
     padding: 0 12px;
   }
   .sound .soundlabel {
@@ -820,25 +713,6 @@ footer {
   .archive-grid {
     grid-template-columns: 1fr;
     gap: 32px;
-  }
-  .social {
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-  .social img {
-    width: 70px;
-    height: 90px;
-  }
-  .social a {
-    grid-column: 1/-1;
-    margin: 0;
-    justify-self: start;
-  }
-  .social p {
-    font-size: 15px;
-  }
-  .social h4 {
-    font-size: 19px;
   }
   h4 {
     font-size: 21px;
@@ -885,19 +759,6 @@ footer {
     font-size: 13px;
     padding: 0 11px;
   }
-  .role small {
-    grid-row: 2;
-  }
-  .role span {
-    grid-row: 3;
-  }
-  .role summary {
-    grid-template-columns: 1fr auto;
-  }
-  .role svg {
-    grid-column: 2;
-    grid-row: 1;
-  }
 }
 @media (max-width: 720px) and (max-height: 765px) {
   .intro {
@@ -909,9 +770,6 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glints {
-    display: none;
-  }
   html {
     scroll-behavior: auto;
   }
@@ -961,7 +819,7 @@ footer {
   }
   .intro p,
   .location,
-  .glints,
+  .ambience,
   .landscape,
   .sound,
   .buttons,

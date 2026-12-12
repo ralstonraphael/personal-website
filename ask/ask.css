@@ -217,3 +217,25 @@ audio {
     display: block;
   }
 }
+@keyframes answer-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='off']) #answer > * {
+    animation: answer-in 0.3s ease-out backwards;
+  }
+  html:not([data-motion='off']) .questions button {
+    transition:
+      transform 0.2s,
+      background 0.2s;
+  }
+  html:not([data-motion='off']) .questions button:hover {
+    transform: translateY(-2px);
+  }
+  html:not([data-motion='off']) .questions button:active {
+    transform: scale(0.96);
+  }
+}

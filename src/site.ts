@@ -4,7 +4,7 @@ const theme = get('theme');
 const labelTheme = () =>
   theme.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to day' : 'Switch to night');
 labelTheme();
-theme.onclick = () => {
+const flip = () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   try {
     localStorage.setItem('rr:theme', root.dataset.theme);
@@ -38,8 +38,6 @@ document.addEventListener('keydown', (e) => {
     menu.focus();
   }
 });
-const depth = get('depth') as HTMLInputElement;
-depth.oninput = () => depth.parentElement!.style.setProperty('--split', depth.value + '%');
 get('copy').onclick = async () => {
   const status = document.querySelector('.email span')!;
   try {
@@ -105,3 +103,97 @@ sound.onclick = async () => {
     sound.hidden = true;
   }
 };
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const enabled = () => !reduce.matches && root.dataset.motion !== 'off';
+const motion = get('motion');
+function labelMotion() {
+  motion.hidden = reduce.matches;
+  motion.title = enabled() ? 'Pause motion' : 'Resume motion';
+  motion.setAttribute('aria-label', motion.title);
+}
+labelMotion();
+reduce.addEventListener('change', labelMotion);
+motion.onclick = () => {
+  root.dataset.motion = enabled() ? 'off' : 'on';
+  try {
+    localStorage.setItem('rr:motion', root.dataset.motion);
+  } catch {}
+  labelMotion();
+};
+
+theme.onclick = () => {
+  if (!enabled() || !document.startViewTransition) return flip();
+  const { left, top, width, height } = theme.getBoundingClientRect();
+  root.style.setProperty('--center', `${left + width / 2}px ${top + height / 2}px`);
+  const x = left + width / 2,
+    y = top + height / 2;
+  root.style.setProperty(
+    '--radius',
+    Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px',
+  );
+  document.startViewTransition(flip);
+};
+
+// Project anchors stay native so browser history and keyboard navigation work.
+const jump = document.querySelector<HTMLElement>('.jump')!;
+const links = [...jump.querySelectorAll('a')];
+const targets = links.map((a) => get(a.hash.slice(1)));
+let current = 0;
+function syncProjects() {
+  const mark = Math.min(260, innerHeight * 0.35);
+  let active = 0;
+  targets.forEach((target, i) => {
+    if (target.getBoundingClientRect().top <= mark) active = i;
+  });
+  if (active === current) return;
+  links[current].removeAttribute('aria-current');
+  links[active].setAttribute('aria-current', 'location');
+  jump.style.setProperty('--active', String(active));
+  current = active;
+}
+let pending = false;
+addEventListener(
+  'scroll',
+  () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      syncProjects();
+    });
+  },
+  { passive: true },
+);
+addEventListener('resize', syncProjects);
+syncProjects();
+
+for (const target of document.querySelectorAll<HTMLElement>('#ramp,.games a')) {
+  target.addEventListener('pointermove', (e) => {
+    if (!enabled() || e.pointerType === 'touch') return;
+    const box = target.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width,
+      y = (e.clientY - box.top) / box.height;
+    const style = target.style;
+    style.setProperty('--dx', (x - 0.5) * 36 + 'px');
+    style.setProperty('--dy', (y - 0.5) * 42 + 'px');
+    style.setProperty('--rx', (y - 0.5) * -8 + 'deg');
+    style.setProperty('--ry', (x - 0.5) * 9 + 'deg');
+    style.setProperty('--px', x * 100 + '%');
+    style.setProperty('--py', y * 100 + '%');
+  });
+  target.addEventListener('pointerleave', () => {
+    for (const property of ['--dx', '--dy', '--rx', '--ry', '--px', '--py'])
+      target.style.removeProperty(property);
+  });
+}
+
+const entrance = new IntersectionObserver(
+  ([entry]) => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('in-view');
+    entrance.disconnect();
+  },
+  { threshold: 0.26 },
+);
+entrance.observe(get('ramp'));

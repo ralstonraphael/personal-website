@@ -1,0 +1,361 @@
+<canvas class="bay" aria-hidden="true"></canvas>
+<style>
+  .bay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    image-rendering: pixelated;
+  }
+</style>
+
+<script>
+  // Each composition has its own shoreline, stars and reflections. The drawing
+  // surface follows the picture rather than the viewport (especially on tablets).
+  const artwork = {
+    wide: {
+      size: [1672, 941],
+      water: [
+        [147, 723],
+        [510, 718],
+        [530, 728],
+        [576, 727],
+        [600, 719],
+        [724, 708],
+        [799, 699],
+        [835, 690],
+        [1290, 690],
+        [1290, 731],
+        [1269, 752],
+        [1192, 746],
+        [1199, 801],
+        [1184, 813],
+        [1139, 818],
+        [1107, 790],
+        [1053, 798],
+        [1010, 809],
+        [980, 838],
+        [873, 823],
+        [798, 843],
+        [672, 877],
+        [599, 832],
+        [554, 843],
+        [495, 861],
+        [438, 902],
+        [378, 866],
+        [456, 843],
+        [405, 806],
+        [245, 761],
+        [147, 778],
+      ],
+      sails: [
+        [304, 726, 6, 9],
+        [674, 784, 25, 46],
+        [789, 737, 12, 25],
+        [868, 712, 7, 15],
+        [1079, 730, 10, 24],
+      ],
+      stars: [
+        [324, 90],
+        [278, 312],
+        [1262, 182],
+        [1297, 382],
+        [1523, 82],
+        [438, 158],
+        [1135, 467],
+      ],
+      gold: [0.14, 0.25, 0.328, 0.404, 0.607, 0.645],
+    },
+    phone: {
+      size: [1122, 1402],
+      water: [
+        [127, 1002],
+        [373, 997],
+        [397, 1007],
+        [437, 1005],
+        [468, 994],
+        [564, 984],
+        [604, 966],
+        [926, 966],
+        [910, 998],
+        [844, 999],
+        [832, 1044],
+        [842, 1080],
+        [824, 1136],
+        [813, 1150],
+        [806, 1110],
+        [727, 1106],
+        [739, 1161],
+        [707, 1195],
+        [674, 1201],
+        [592, 1167],
+        [520, 1179],
+        [451, 1217],
+        [350, 1233],
+        [167, 1275],
+        [82, 1250],
+        [81, 1226],
+        [235, 1191],
+        [288, 1170],
+        [277, 1152],
+        [353, 1132],
+        [307, 1106],
+        [171, 1068],
+        [127, 1075],
+      ],
+      sails: [
+        [228, 1011, 6, 10],
+        [325, 1019, 11, 23],
+        [472, 1072, 28, 50],
+        [567, 1021, 13, 27],
+        [727, 1011, 11, 22],
+      ],
+      stars: [
+        [209, 573],
+        [202, 697],
+        [832, 594],
+        [826, 747],
+        [1014, 530],
+        [352, 788],
+        [682, 685],
+      ],
+      gold: [0.2, 0.29, 0.371, 0.424, 0.59, 0.65],
+    },
+  };
+
+  function animateBay(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, hero: HTMLElement) {
+    const root = document.documentElement;
+    const small = matchMedia('(max-width:720px)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const intro = hero.querySelector('.intro');
+    const tau = Math.PI * 2;
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    const drops: { x: number; y: number; born: number; size: number }[] = [];
+    let w = 0,
+      h = 0,
+      frame = 0,
+      clock = 0,
+      previous = 0,
+      dusk = 0;
+    let night = false,
+      visible = false,
+      running = false;
+    let scene = artwork.wide;
+    let sea = new Path2D();
+    let safeY = 0;
+
+    function resize() {
+      scene = small.matches ? artwork.phone : artwork.wide;
+      const rect = canvas.getBoundingClientRect();
+      // Keep block sizes close to the hand-drawn pixels. Cap work on large displays.
+      const step = Math.max(1, rect.width / 850, rect.height / 680);
+      w = canvas.width = Math.max(1, Math.round(rect.width / step));
+      h = canvas.height = Math.max(1, Math.round(rect.height / step));
+      safeY =
+        intro && rect.height ? (intro.getBoundingClientRect().bottom + 16 - rect.top) / rect.height : 0;
+      const sx = w / scene.size[0],
+        sy = h / scene.size[1];
+      sea = new Path2D();
+      for (const [x, y] of scene.water) sea.lineTo(x * sx, y * sy);
+      sea.closePath();
+      for (const [x, y, half, height] of scene.sails)
+        sea.rect((x - half) * sx, (y - height) * sy, half * 2 * sx, (height + 3) * sy);
+      drops.length = 0;
+    }
+
+    function pixel(x: number, y: number, width: number, height: number, color: string, alpha: number) {
+      if (alpha < 0.025) return;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = clamp(alpha);
+      ctx.fillRect(Math.round(x), Math.round(y), width, height);
+    }
+
+    function sparkle(x: number, y: number, intensity: number, color: string) {
+      pixel(x - 2, y, 5, 1, color, intensity * 0.38);
+      pixel(x, y - 2, 1, 5, color, intensity * 0.38);
+      pixel(x - 1, y - 1, 3, 3, color, intensity * 0.24);
+      pixel(x, y, 1, 1, '#fffef1', intensity);
+    }
+
+    // A flock coasts between short bursts of wingbeats. Each pair of offsets
+    // describes the leading edge of a wing from breast to tip in sprite pixels.
+    const wings = [
+      [-1, -2, -3, -3, -4],
+      [-1, -2, -2, -2, -2],
+      [-1, -1, -1, 0, 0],
+      [0, 0, 1, 2, 2],
+      [0, 1, 2, 3, 3],
+    ];
+    function gulls(t: number) {
+      const flight = small.matches ? 11 : 18;
+      const pass = (t + flight * 0.24) % (flight + 12);
+      if (pass > flight) return;
+      const altitude = Math.max(safeY + 0.023, small.matches ? 0.51 : 0.55);
+      const span = w > 600 ? 2 : 1;
+      for (let i = 0; i < (small.matches ? 2 : 3); i++) {
+        const x = (1.08 - (pass / flight) * 1.3 + i * 0.043) * w;
+        const y = (altitude + [0, -0.02, 0.009][i] + 0.011 * Math.sin(t * 0.73 + i)) * h;
+        // Leave a quiet opening around the controls if text wraps on a short screen.
+        const clearance = Math.max(Math.abs(x / w - 0.5) - 0.28, y / h - safeY);
+        const opacity = 0.8 * clamp(clearance * 24);
+        const size = i === 0 ? span : 1;
+        const beat = (t * 1.46 + i * 0.39) % 4;
+        const pose = beat < 2 ? Math.round(2 + 2 * Math.cos(beat * tau - tau / 3)) : 1;
+        const color = '#254869';
+        for (const sign of [-1, 1]) {
+          wings[pose].forEach((dy, j) => {
+            const u = x + sign * (j + 1) * size,
+              v = y + dy * size;
+            pixel(u, v, size, size + (j < 3 ? 1 : 0), color, opacity);
+            if (j === 1 || j === 2) pixel(u, v - 1, size, 1, '#fff9e7', opacity * 0.9);
+          });
+        }
+        pixel(x - size, y, 3 * size, size, color, opacity);
+      }
+    }
+
+    function nightSky(t: number) {
+      scene.stars.forEach(([x, y], i) => {
+        const pulse = Math.pow((1 + Math.sin(t * (1.3 + i * 0.1) + i * 2.1)) / 2, 4);
+        sparkle((w * x) / scene.size[0], (h * y) / scene.size[1], pulse, '#fff2bc');
+      });
+      const phase = ((t + 15.3) % 17) / 0.95;
+      if (phase > 1) return;
+      const light = Math.sin(Math.PI * phase);
+      const x = w * (small.matches ? 0.39 - 0.145 * phase : 0.235 - 0.105 * phase);
+      const y = h * (small.matches ? 0.49 + 0.055 * phase : 0.18 + 0.095 * phase);
+      if (small.matches && y < h * safeY) return;
+      for (let i = 0; i < 22; i++) {
+        pixel(x + i, y - i * 0.49, 1, 1, '#c0e3ff', light * (1 - i / 22) ** 2);
+      }
+      sparkle(x, y, light, '#fff8d5');
+    }
+
+    function meadow(t: number) {
+      const count = small.matches ? 9 : 16;
+      for (let i = 0; i < count; i++) {
+        const progress = (t * (0.09 + (i % 3) * 0.013) + i * 0.618) % 1;
+        // Two streams of pollen among the poppies, clear of the seated figure.
+        const x =
+          w * ((i % 4 === 0 ? 0.9 : 0.16) + (i % 4 === 0 ? 0.07 : 0.43) * ((i * 0.382) % 1)) +
+          Math.sin(t * 0.88 + i * 4) * 5 +
+          progress * 9;
+        const y = h * (0.99 - progress * 0.128 - (i % 4 === 0 ? 0.085 : 0)) + Math.sin(i + t * 1.4) * 3;
+        const pulse = Math.sin(Math.PI * progress) * (0.64 + 0.36 * Math.cos(i * 4 + t * 2.3));
+        if (night) {
+          pixel(x - 3, y - 3, 7, 7, '#ffc443', pulse * 0.075);
+          pixel(x - 1, y - 1, 4, 4, '#ffc443', pulse * 0.32);
+        }
+        pixel(x, y, 2, night ? 2 : 1, night ? '#fff894' : '#fff8cc', pulse * (night ? 1 : 0.73));
+      }
+    }
+
+    function surface(t: number) {
+      ctx.save();
+      ctx.clip(sea, 'evenodd');
+      const count = small.matches ? 64 : 118;
+      for (let i = 0; i < count; i++) {
+        const u = (i * 0.618 + 0.77) % 1;
+        const v = (i * 0.417 + 0.15) % 1;
+        const phase = (i * 0.387 + t * (0.22 + 0.03 * (i % 6))) % 1;
+        const y = h * (small.matches ? 0.69 + v * 0.19 : 0.734 + v * 0.19);
+        const x =
+          w * (night && i % 2 ? scene.gold[(i >> 1) % scene.gold.length] : 0.103 + u * 0.656) +
+          4 * Math.sin(i * 0.63 + t * 0.88) +
+          phase * 7;
+        const pulse = Math.sin(Math.PI * phase) ** 5;
+        const gold = night && i % 2;
+        const color = gold ? '#ffcb7a' : night ? '#91caff' : '#f3ffff';
+        const length = Math.round(1 + (2 + (i % 6)) * pulse);
+        pixel(x - length / 2, y, length, 1, color, pulse * (gold ? 0.72 : 0.55));
+        if (i % 7 === 0) sparkle(x, y, pulse ** 3, color);
+      }
+      while (drops.length && t - drops[0].born > 1.65) drops.shift();
+      for (const drop of drops) {
+        for (let j = 0; j < 2; j++) {
+          const age = (t - drop.born - j * 0.27) / 1.38;
+          if (age <= 0 || age >= 1) continue;
+          const radius = drop.size * Math.sqrt(age);
+          const light = (1 - age) ** 1.5 * (1 - j * 0.3);
+          const stretch = small.matches ? 0.27 : 0.2;
+          // Trace broken, flat ellipses on the same pixel grid as the wavelets.
+          for (let k = 0; k < 76; k++) {
+            const angle = (k * tau) / 76;
+            const x = drop.x + radius * Math.cos(angle);
+            const y = drop.y + radius * stretch * Math.sin(angle);
+            const gleam = 0.53 + 0.47 * Math.cos(5 * angle + age * 5);
+            pixel(x, y + 1, 2, 1, '#163665', light * gleam * 0.44);
+            pixel(x, y, 2, 1, night ? '#c0dcff' : '#fffbe4', light * gleam);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function disturb(e: PointerEvent) {
+      if (!running || !e.isPrimary || (e.target as Element).closest('a,button')) return;
+      const prev = drops.at(-1);
+      const tap = e.type === 'pointerdown';
+      if (!tap && prev && clock - prev.born < 0.19) return;
+      const bounds = canvas.getBoundingClientRect();
+      const x = ((e.clientX - bounds.left) * w) / bounds.width;
+      const y = ((e.clientY - bounds.top) * h) / bounds.height;
+      if (!ctx.isPointInPath(sea, x, y, 'evenodd')) return;
+      if (!tap && prev && Math.hypot(prev.x - x, prev.y - y) < 13) return;
+      if (drops.length >= 5) drops.shift();
+      drops.push({ x, y, born: clock, size: tap ? 44 : 24 });
+    }
+
+    function draw(now: number) {
+      frame = requestAnimationFrame(draw);
+      if (previous && now - previous < 1000 / 30 - 1) return;
+      if (previous) clock += Math.min((now - previous) / 1000, 0.1);
+      previous = now;
+      ctx.clearRect(0, 0, w, h);
+      if (night) nightSky(clock - dusk);
+      else gulls(clock);
+      surface(clock);
+      meadow(clock);
+    }
+
+    function sync() {
+      const dark = root.dataset.theme === 'dark';
+      if (dark && !night) dusk = clock;
+      night = dark;
+      const active = visible && !document.hidden && !reduced.matches && root.dataset.motion !== 'off';
+      if (running === active) return;
+      running = active;
+      if (running) {
+        previous = 0;
+        frame = requestAnimationFrame(draw);
+      } else {
+        cancelAnimationFrame(frame);
+        drops.length = 0;
+        ctx.clearRect(0, 0, w, h);
+      }
+    }
+
+    resize();
+    new ResizeObserver(resize).observe(canvas);
+    if (intro) new ResizeObserver(resize).observe(intro);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(canvas);
+    new MutationObserver(sync).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-motion'],
+    });
+    reduced.addEventListener('change', sync);
+    small.addEventListener('change', resize);
+    document.addEventListener('visibilitychange', sync);
+    hero.addEventListener('pointermove', disturb, { passive: true });
+    hero.addEventListener('pointerdown', disturb, { passive: true });
+  }
+
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.bay');
+  const hero = canvas?.closest<HTMLElement>('.hero');
+  const ctx = canvas?.getContext('2d');
+  if (canvas && hero && ctx) animateBay(canvas, ctx, hero);
+</script>

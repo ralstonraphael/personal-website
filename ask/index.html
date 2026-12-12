@@ -15,6 +15,7 @@
   <script>
     // saved theme, same key as the homepage
     try {
+      if (localStorage.getItem('rr:motion') === 'off') document.documentElement.dataset.motion = 'off';
       if (localStorage.getItem('rr:theme') === 'dark') {
         document.documentElement.dataset.theme = 'dark';
         document.querySelector('meta[name="theme-color"]').content = '#0c0c0b';

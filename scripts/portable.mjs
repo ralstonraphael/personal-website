@@ -6,11 +6,22 @@ if (!target) throw new Error('Specify a new destination directory');
 const read = (file) => readFile(join('dist', file), 'utf8');
 const write = (file, s) => writeFile(join(target, file), s);
 await cp('dist', target, { recursive: true, force: false, errorOnExist: true });
+let home = await read('index.html');
+// file:// cannot load module scripts from sibling files. Inline each self-contained
+// Astro entry so motion and interaction work offline with the same module semantics.
+for (const [tag, file] of home.matchAll(
+  /<script type="module" src="\/(_astro\/[^"]+\.js)"><\/script>/g,
+)) {
+  const code = await read(file);
+  if (/\bimport\s*[{*("']/.test(code)) throw new Error('Bundle shared chunks before packaging ' + file);
+  home = home.replace(
+    tag,
+    () => '<script type="module">' + code.replaceAll('</script', '<\\/script') + '</script>',
+  );
+}
 await write(
   'index.html',
-  (await read('index.html'))
-    .replaceAll('"/_astro/', '"./_astro/')
-    .replace('href="./ask/"', 'href="./ask/index.html"'),
+  home.replaceAll('"/_astro/', '"./_astro/').replace('href="./ask/"', 'href="./ask/index.html"'),
 );
 for (const file of await readdir('dist/_astro')) {
   if (!file.endsWith('.css')) continue;

@@ -1,0 +1,629 @@
+---
+// The browser can read canvas pixels from these same-document images, even
+// when the portfolio is opened as a local file with an opaque origin.
+import { readFile } from 'node:fs/promises';
+const source = async (name: string) =>
+  'data:image/webp;base64,' + (await readFile('public/media/radio-' + name + '.webp')).toString('base64');
+const [reference, depthMap] = await Promise.all([source('reference'), source('depth')]);
+---
+
+<radio-depth data-view="split" role="region" aria-label="Interactive radio depth study">
+  <div class="viewer" style="--split:50%">
+    <img
+      width="640"
+      height="480"
+      src={reference}
+      alt="Teal radio with a copper tuning knob"
+      draggable="false"
+    />
+    <img
+      width="640"
+      height="480"
+      src={depthMap}
+      alt="The tuning knob is brighter than the case in the predicted depth map, indicating it is closer"
+      draggable="false"
+    />
+    <span class="tag original">Reference</span>
+    <span class="tag estimate">Depth</span>
+    <div class="divider" aria-hidden="true">
+      <i>
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m8 7-5 5 5 5m8-10 5 5-5 5" />
+        </svg>
+      </i>
+    </div>
+    <input
+      id="depth"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="50"
+      aria-label="Show more of the radio reference"
+      disabled
+    />
+    <div class="cloud" hidden>
+      <canvas
+        width="1024"
+        height="768"
+        role="group"
+        tabindex="0"
+        aria-label="3D point cloud of the visible surface of the radio"
+        aria-describedby="orbit-guide"
+      ></canvas>
+      <span class="count"></span>
+      <button type="button" class="reset" aria-label="Reset 3D view">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
+        </svg>
+        Reset
+      </button>
+      <div class="orbit">
+        <button type="button" data-turn="-1" aria-label="Rotate left">
+          ←
+        </button>
+        <span id="orbit-guide">Drag or use arrow keys</span>
+        <button type="button" data-turn="1" aria-label="Rotate right">
+          →
+        </button>
+      </div>
+    </div>
+  </div>
+  <div role="group" aria-label="Radio views" class="views" hidden>
+    <button type="button" data-mode="original" aria-pressed="false">
+      Reference
+    </button>
+    <button type="button" data-mode="split" aria-pressed="true">
+      Split
+    </button>
+    <button type="button" data-mode="depth" aria-pressed="false">
+      Depth
+    </button>
+    <button type="button" data-mode="cloud" aria-pressed="false" aria-label="3D point cloud">
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 1.8 21 7v10l-9 5.2L3 17V7zM3 7l9 5 9-5m-9 5v10" />
+      </svg>
+      3D
+    </button>
+  </div>
+  <div class="feedback" role="status"></div>
+</radio-depth>
+
+<script is:inline>
+  (() => {
+    if (customElements.get('radio-depth')) return;
+    class RadioDepth extends HTMLElement {
+      disconnectedCallback() {
+        this.dispose?.();
+      }
+
+      connectedCallback() {
+        this.dispose?.();
+        const find = (selector) => this.querySelector(selector);
+        const range = find('#depth');
+        const views = find('.views');
+        const buttons = [...views.querySelectorAll('button')];
+        const cloud = find('.cloud');
+        const canvas = find('canvas');
+        const status = find('.feedback');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const motion = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
+        const events = new AbortController();
+        const on = (el, type, fn) => el.addEventListener(type, fn, { signal: events.signal });
+        const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+        let yaw = 0,
+          pitch = 0,
+          drag = null,
+          frame = 0,
+          start = null;
+        let visible = true,
+          ready = null,
+          render = null;
+        const active = () => !cloud.hidden && visible && !document.hidden;
+        const stop = () => {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          start = null;
+        };
+        const paint = () => {
+          if (active() && render) render(yaw, pitch);
+        };
+        const schedule = () => {
+          if (!frame && active())
+            frame = requestAnimationFrame(() => {
+              frame = 0;
+              paint();
+            });
+        };
+        const sweep = (t) => {
+          if (!active() || !motion()) {
+            stop();
+            return;
+          }
+          if (start === null) start = t;
+          const progress = Math.min(1, (t - start) / 3700);
+          // A single, gentle pass reveals the depth. No permanent animation loop.
+          yaw = -23 * Math.sin(progress * Math.PI * 1.5);
+          pitch = -7 * Math.sin(progress * Math.PI * 0.65);
+          paint();
+          if (progress < 1) frame = requestAnimationFrame(sweep);
+          else stop();
+        };
+
+        async function buildCloud() {
+          const images = [...find('.viewer').querySelectorAll('img')];
+          await Promise.all(images.map((image) => image.decode()));
+          if (events.signal.aborted) return;
+          const scratch = document.createElement('canvas');
+          const w = (scratch.width = 256),
+            h = (scratch.height = 192);
+          const read = scratch.getContext('2d', { willReadFrequently: true });
+          const [rgb, depth] = images.map((image) => {
+            read.clearRect(0, 0, w, h);
+            read.drawImage(image, 0, 0, w, h);
+            return read.getImageData(0, 0, w, h).data;
+          });
+          // Each sample on the visible radio becomes an XYZ point. Z is
+          // relative to this view, so the orbit never invents a rear surface.
+          const xyz = new Float32Array(w * h * 3);
+          const colors = new Uint32Array(w * h);
+          let n = 0;
+          for (let y = 1; y < h - 1; y++)
+            for (let x = 1; x < w - 1; x++) {
+              const i = (y * w + x) * 4;
+              if (rgb[i + 3] < 180) continue;
+              const d = depth[i] / 255;
+              xyz[n * 3] = x - w / 2;
+              xyz[n * 3 + 1] = y - h / 2;
+              xyz[n * 3 + 2] = (d - 0.47) * 105;
+              // Light up surface breaks while keeping the warm face, teal
+              // casing and copper dial distinct in the point rendering.
+              const edge = Math.min(
+                1,
+                (Math.abs(depth[i + 4] - depth[i - 4]) + Math.abs(depth[i + 4 * w] - depth[i - 4 * w])) /
+                  42,
+              );
+              const warm = clamp((rgb[i] - rgb[i + 2]) / 40, 0, 1);
+              const light = 0.72 + 0.33 * d;
+              const r = Math.min(255, (rgb[i] * 1.45 + 32 + 60 * warm) * light + edge * 98);
+              const g = Math.min(255, (rgb[i + 1] * 1.65 + 76 - 54 * warm) * light + edge * 82);
+              const b = Math.min(255, (rgb[i + 2] * 1.32 + 132 - 121 * warm) * light + edge * 88);
+              colors[n++] = r | 0 | ((g | 0) << 8) | ((b | 0) << 16) | 0xff000000;
+            }
+          if (!n) throw new Error('No points');
+          find('.count').textContent = n.toLocaleString('en-US') + ' points';
+          const width = canvas.width,
+            height = canvas.height;
+          const ctx = canvas.getContext('2d');
+          const image = ctx.createImageData(width, height);
+          const pixels = new Uint32Array(image.data.buffer);
+          const zbuffer = new Float32Array(pixels.length);
+          const offsets = [-1, 1, -width, width, 0, -width - 1, -width + 1, width - 1, width + 1];
+          // Fixed-size buffers, one canvas upload per frame and no per-point
+          // DOM or draw calls. Project after rotating on both axes.
+          render = (horizontal, vertical) => {
+            const cy = Math.cos((horizontal * Math.PI) / 180),
+              sy = Math.sin((horizontal * Math.PI) / 180);
+            const cx = Math.cos((vertical * Math.PI) / 180),
+              sx = Math.sin((vertical * Math.PI) / 180);
+            pixels.fill(0);
+            zbuffer.fill(-Infinity);
+            for (let j = 0; j < n; j++) {
+              const x = xyz[j * 3],
+                y = xyz[j * 3 + 1],
+                z = xyz[j * 3 + 2];
+              const rz = z * cy - x * sy,
+                distance = y * sx + rz * cx;
+              const scale = (4 * 550) / (550 - distance);
+              const u = Math.round(width / 2 + (x * cy + z * sy) * scale);
+              const v = Math.round(height / 2 + (y * cx - rz * sx) * scale);
+              if (u < 1 || v < 1 || u >= width - 1 || v >= height - 1) continue;
+              const center = v * width + u;
+              for (let k = 0; k < offsets.length; k++) {
+                const p = center + offsets[k];
+                if (distance <= zbuffer[p]) continue;
+                zbuffer[p] = distance;
+                pixels[p] = k < 5 ? colors[j] : (colors[j] & 0xffffff) | 0x80000000;
+              }
+            }
+            ctx.putImageData(image, 0, 0);
+          };
+        }
+
+        const syncSplit = () => {
+          range.parentElement.style.setProperty('--split', range.value + '%');
+          range.setAttribute(
+            'aria-valuetext',
+            range.value + '% reference, ' + (100 - Number(range.value)) + '% depth',
+          );
+        };
+        on(range, 'input', syncSplit);
+        syncSplit();
+        const select = (mode) => {
+          stop();
+          drag = null;
+          this.dataset.view = mode;
+          range.disabled = range.hidden = mode !== 'split';
+          cloud.hidden = mode !== 'cloud';
+          buttons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
+        };
+        const orient = (x, y) => {
+          stop();
+          yaw = clamp(x, -74, 74);
+          pitch = clamp(y, -38, 38);
+          schedule();
+        };
+        const report = () => {
+          status.textContent =
+            'Horizontal angle ' + Math.round(yaw) + '°, vertical angle ' + Math.round(pitch) + '°.';
+        };
+        for (const button of buttons)
+          on(button, 'click', async () => {
+            const mode = button.dataset.mode;
+            select(mode);
+            if (mode === 'split') range.focus({ preventScroll: true });
+            if (mode !== 'cloud') return;
+            canvas.focus({ preventScroll: true });
+            ready ??= buildCloud();
+            try {
+              await ready;
+              if (cloud.hidden || events.signal.aborted) return;
+              stop();
+              yaw = 0;
+              pitch = 0;
+              paint();
+              status.textContent =
+                find('.count').textContent + ' from the visible surface. Use arrow keys to rotate.';
+              if (motion() && active()) frame = requestAnimationFrame(sweep);
+            } catch {
+              if (events.signal.aborted) return;
+              select('split');
+              range.focus({ preventScroll: true });
+              status.classList.add('error');
+              status.textContent = '3D view unavailable. Drag to compare the two images.';
+              button.disabled = true;
+            }
+          });
+        on(canvas, 'pointerdown', (e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          stop();
+          canvas.setPointerCapture(e.pointerId);
+          drag = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            yaw,
+            pitch,
+            speed: 170 / canvas.clientWidth,
+          };
+        });
+        on(canvas, 'pointermove', (e) => {
+          if (drag?.id !== e.pointerId) return;
+          orient(
+            drag.yaw + (e.clientX - drag.x) * drag.speed,
+            drag.pitch - (e.clientY - drag.y) * drag.speed,
+          );
+        });
+        on(canvas, 'lostpointercapture', () => {
+          drag = null;
+          report();
+        });
+        on(canvas, 'keydown', (e) => {
+          const changes = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] };
+          if (e.key === 'Home') orient(0, 0);
+          else if (Object.hasOwn(changes, e.key)) {
+            const [dx, dy] = changes[e.key];
+            orient(yaw + dx, pitch + dy);
+          } else return;
+          e.preventDefault();
+          report();
+        });
+        on(find('.reset'), 'click', () => {
+          orient(0, 0);
+          report();
+        });
+        for (const btn of this.querySelectorAll('[data-turn]'))
+          on(btn, 'click', () => {
+            orient(yaw + Number(btn.dataset.turn) * 14, pitch);
+            report();
+          });
+        const update = () => {
+          if (!active() || !motion()) stop();
+          if (active()) paint();
+        };
+        const intersection = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          update();
+        });
+        intersection.observe(this);
+        const observer = new MutationObserver(update);
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-motion'],
+        });
+        on(reduced, 'change', update);
+        on(document, 'visibilitychange', update);
+        this.dispose = () => {
+          stop();
+          events.abort();
+          observer.disconnect();
+          intersection.disconnect();
+          render = null;
+        };
+        views.hidden = false;
+        select('split');
+      }
+    }
+    customElements.define('radio-depth', RadioDepth);
+  })();
+</script>
+
+<style>
+  radio-depth {
+    --slate: #101f33;
+    --inset: clamp(9px, 3cqi, 17px);
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--wash);
+    overflow: hidden;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .viewer {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: radial-gradient(ellipse at 43% 36%, #e1fbff, #9ccad4);
+    isolation: isolate;
+    user-select: none;
+    overflow: hidden;
+  }
+  .viewer img,
+  canvas,
+  .cloud,
+  #depth {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .viewer img:first-child {
+    filter: drop-shadow(0 11px 8px #11394b30);
+  }
+  .viewer img + img {
+    clip-path: inset(0 0 0 var(--split));
+  }
+  [data-view='depth'] .viewer img + img {
+    clip-path: none;
+  }
+  [data-view='original'] .viewer img + img,
+  [data-view='original'] .estimate,
+  [data-view='depth'] .original,
+  radio-depth:not([data-view='split']) .divider {
+    display: none;
+  }
+  .tag,
+  .count,
+  .reset,
+  .orbit {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    border-radius: 999px;
+    font: 500 clamp(10px, 2.35cqi, 12px)/1.4 var(--mono, monospace);
+    letter-spacing: -0.025em;
+    color: white;
+  }
+  .tag,
+  .count {
+    left: var(--inset);
+    top: var(--inset);
+    padding: 6px 11px;
+    background: #101f33dd;
+  }
+  .estimate {
+    left: auto;
+    right: var(--inset);
+  }
+  .divider {
+    position: absolute;
+    left: var(--split);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: white;
+  }
+  .divider i {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: clamp(34px, 9cqi, 46px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--slate);
+    background: white;
+    box-shadow: 0 2px 15px #081a343d;
+  }
+  #depth {
+    opacity: 0;
+    cursor: ew-resize;
+    margin: 0;
+    z-index: 2;
+  }
+  .viewer:has(#depth:focus-visible),
+  canvas:focus-visible {
+    outline: 3px solid #228cff;
+    outline-offset: -4px;
+  }
+  .views {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr 1fr;
+    gap: 4px;
+    padding: 7px;
+  }
+  button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    font-weight: 550;
+  }
+  .views button {
+    min-height: 42px;
+    border-radius: 13px;
+    font-size: clamp(12px, 3.2cqi, 15px);
+    letter-spacing: -0.02em;
+  }
+  .views button:hover {
+    background: var(--paper);
+  }
+  .views button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .views button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  button:focus-visible {
+    outline: 3px solid #2786e5;
+    outline-offset: 1px;
+  }
+  .cloud {
+    z-index: 3;
+    color: white;
+    background: radial-gradient(ellipse at center, #102d40 0%, #071424 66%, #050c18);
+  }
+  .cloud::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(#7edfff28 0.75px, transparent 1px) center / 20px 20px;
+  }
+  canvas {
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active {
+    cursor: grabbing;
+  }
+  .count {
+    pointer-events: none;
+    gap: 8px;
+    background: transparent;
+    padding-left: 4px;
+  }
+  .count::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #71edff;
+    box-shadow: 0 0 10px #75d9ff;
+  }
+  .reset,
+  .orbit button {
+    background: #122738ed;
+    border: 1px solid #afeaff38;
+  }
+  .reset {
+    right: var(--inset);
+    top: var(--inset);
+    min-height: 34px;
+    padding: 5px 11px;
+  }
+  .reset:hover,
+  .orbit button:hover {
+    background: #1f4461;
+  }
+  .orbit {
+    bottom: var(--inset);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    gap: clamp(8px, 3cqi, 20px);
+    color: #d7e7f6;
+  }
+  .orbit button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: white;
+    font: 17px var(--mono, monospace);
+  }
+  .feedback:not(.error) {
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .error {
+    padding: 10px 15px;
+    font-size: 14px;
+  }
+  @container (width < 365px) {
+    .views {
+      gap: 2px;
+      padding: 5px;
+    }
+    .views button {
+      min-height: 38px;
+      gap: 4px;
+    }
+    .reset {
+      min-height: 30px;
+    }
+    .orbit {
+      bottom: 5px;
+    }
+    .orbit button {
+      width: 32px;
+      height: 32px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+  :global(html[data-motion='off']) button {
+    transition: none;
+  }
+</style>

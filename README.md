@@ -16,8 +16,9 @@ Open the local URL printed by Astro. For a production build use `npm run build` 
 ## What to change
 
 - `profile.json` stores projects, roles and supporting evidence. `lib/profile.mjs` rejects invalid evidence and strips held claims. `scripts/prepare.mjs` creates the public profile, fonts and standalone Ask client before a build. Restart dev after edits to these files.
-- `src/pages/index.astro` and `src/styles/site.css` handle layout, responsive artwork, dark mode and print. `src/site.ts` controls the clock, navigation, theme, ocean sound, depth comparison, print and email copy. `legacy/index.html` preserves the old page outside the build.
-- `src/components/RampDemo.astro` runs the fictional skill replay locally. The generated Bay Area landscapes in `public/media/` are illustrations. Game artwork, tutorial still and radio examples come from the owner's projects.
+- `src/pages/index.astro` and `src/styles/site.css` handle layout, responsive artwork, dark mode and print. `src/site.ts` controls the clock, navigation, theme, ocean sound, motion, print and email copy. `legacy/index.html` preserves the old page outside the build.
+- `src/components/RampDemo.astro` runs the fictional skill replay locally. The generated Bay Area landscapes in `public/media/` are illustrations. Game artwork, tutorial excerpt and radio examples come from the owner's projects.
+- `Bay.astro` draws the ambient sprites. `DepthDemo.astro` generates a rotatable surface from the radio images. `Social.astro` provides the captioned tutorial and chapter controls. These components live in `src/components/`. The motion settings apply to automatic effects, leaving video and sound under direct control.
 - `ask/` uses the server when the ask-api meta tag points to a configured endpoint. Otherwise it uses `scripts/matcher.mjs` in the browser and hides audio controls. The matcher only selects from existing text and can miss or misclassify questions.
 - `api/`, `grounding.md`, `voice/` and `tools/` contain the model-backed routes, prompt, spoken-interface lab and bounded tool loop. The provider key belongs only in the server environment. The browser cannot set the API URL via query string on a public host.
 
