@@ -205,10 +205,12 @@ test('character counter tracks the input', async ({ page }) => {
   await expect(page.locator('#count')).toContainText('5 / 500');
 });
 
-test('no API URL shows the disconnected message and disables Ask', async ({ page }) => {
+test('local search answers from the profile without a configured API', async ({ page }) => {
   await page.goto('/ask/');
-  await expect(page.getByRole('button', { name: 'Ask' })).toBeDisabled();
-  await expect(page.locator('#answer')).toContainText("The chat isn't connected yet. Email Ralston at");
+  await ask(page, 'What did he build at Ramp?');
+  await expect(page.locator('#answer')).toContainText(/prototype/i);
+  await ask(page, 'What is his home address?');
+  await expect(page.locator('#answer')).toContainText('Not in his profile');
   await expect(page.locator('#answer')).toContainText(EMAIL);
 });
 
@@ -227,7 +229,7 @@ test('375px wide has no horizontal scroll', async ({ page }) => {
   await page.screenshot({ path: 'test-results/ask-mobile.png', fullPage: true });
 });
 
-test('the homepage still loads and is unchanged', async ({ page }) => {
+test('the redesigned homepage preserves its title', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Ralston Raphael | Founding FDE @ Gumloop');
 });

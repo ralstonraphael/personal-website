@@ -135,3 +135,9 @@ Intent: `intent/tools.md`. One component: the tool loop inside the chatbot's ans
 10. **Cost per question.** The eval records each question's summed `usage.cost`, steps, and seconds, per model, and the totals for a question with a tool and without one.
 
 **Approved by:** Ralston Raphael, 2026-11-16
+
+## December 12 revision
+
+[Redesign intent](intent/astro.md) supersedes the October homepage freeze. Astro builds the portfolio from the approved profile, with small browser scripts for a fictional skill replay, a depth comparison and theme controls. This keeps the shipped page readable without a client framework while avoiding a second hand-maintained résumé. The previous plain HTML duplicated claims and the React alternative would add runtime work.
+
+Keep the hosted function contract. Without an API URL, show a labeled, local keyword-based search over the same approved data. It cannot answer arbitrary follow-ups or process audio. Its recorded results are a baseline only. A separate capped key, two-model comparison and live checks remain release work.

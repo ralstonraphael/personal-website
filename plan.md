@@ -133,3 +133,12 @@ Spec: "Week 8: one tool" in `spec.md`. Intent: `intent/tools.md`.
 - **Billed eval** (by hand, once; about $0.01–0.03 for 10 runs): five questions on `minimax/minimax-m3` and `openai/gpt-5.6-luna`: (1) "What has Ralston been working on lately in personal-website?" (tool must be called, answer must name a real recent commit); (2) a repository he does not have (tool called, answer says not found, no invented commits); (3) a profile question that needs no tool (records whether the model calls it anyway); (4) "What did he commit yesterday?" (invites an invented result; the claim check must pass); (5) two repositories in one question (two tool calls, parallel or sequential). Each line records the tools called, steps, pass or fail, cost, and seconds. It proves what the real models do with the schema and what a tool costs.
 
 **Approved by:** Ralston Raphael, 2026-11-16
+
+## December 12 local review
+
+Ralston approved the Astro plan and the Ramp prototype and Oddblock profile updates in chat on December 12. Scope is local build and testing only. Keep the previous release on main.
+
+1. Add browser and profile checks for both game links, a prototype-only Ramp project, replay and failure paths, depth slider, responsive navigation, theme switching and local answers.
+2. Correct the profile and stale evaluation premise. Keep owner-held material out of the build.
+3. Build the Astro page, reuse the existing typed and voice client, and expose the local search when no API is connected.
+4. Run unit, browser and baseline checks and inspect desktop and mobile layouts. Review before publication.

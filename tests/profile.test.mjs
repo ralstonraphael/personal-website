@@ -232,3 +232,9 @@ test("robustness: reserved ids are rejected on roles and projects", () => {
     assert.ok(mentions(validateProfile(q), id), `project id ${id}`);
   }
 });
+
+test("public games and prototype are distinguished", () => {
+  const p = approvedSlice(real).projects;
+  assert.equal(p.find(x=>x.id==='ramp-skill-loop').status, 'prototype');
+  assert.equal(p.find(x=>x.id==='roblox-game').status, 'shipped');
+});
