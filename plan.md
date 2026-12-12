@@ -142,3 +142,7 @@ Ralston approved the Astro plan and the Ramp prototype and Oddblock profile upda
 2. Correct the profile and stale evaluation premise. Keep owner-held material out of the build.
 3. Build the Astro page, reuse the existing typed and voice client, and expose the local search when no API is connected.
 4. Run unit, browser and baseline checks and inspect desktop and mobile layouts. Review before publication.
+
+## Showcase iteration
+
+Test the new review flow, saved motion preference and 3D controls first. Integrate the bay, project navigation and interactive examples. Inspect both themes on desktop and phone, including reduced motion and the portable build. Keep release separate.

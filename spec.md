@@ -145,3 +145,7 @@ Keep the hosted function contract. Without an API URL, show a labeled, local key
 The redesigned build uses `astro` and `@fontsource/instrument-serif`. Geist text and the display font are served locally. `PORTFOLIO_BASE=/personal-website` supports the existing Pages subdirectory. Only publish the generated `dist/` folder after review. Keep the original landing page under `legacy/` for reference.
 
 A project may now be a `prototype`, with a corresponding skill level of `used_in_prototype`. Neither status supports a production claim. The public games are shipped, but no player opinions are documented. The eval checks refusal on unsupported player feedback. Voice cost observations in [the November lab](voice/CHECKS.md) were $0.004485 and $0.005621 per example turn. A proposed $1 portfolio limit allows about 177 turns at the latter price before accounting for tool calls or longer audio. No limit has been provisioned in this local phase.
+
+## Interactive showcase revision
+
+A broad rule drops a real Friday deadline. Only a rule that passes all three fictional cases can reach approval. The radio view supports a split slider and a rotatable surface. Motion can be paused and respects system settings.

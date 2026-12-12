@@ -22,17 +22,19 @@ for (const width of [320, 390, 768, 1440]) {
 test('a regression must be revised before approval', async ({ page }) => {
   await page.goto('/#ramp');
   const press = (name) => page.getByRole('button', { name, exact: true }).click();
-  await press('Suggest an edit');
+  await press('Fix the deadline');
   await page.locator('input[value=blank]').check();
-  await press('Replay 3 notes');
-  await expect(page.locator('[data-score]')).toHaveText('2 of 3 cases pass');
-  await press('Revise edit');
+  await press('Test on 3 notes');
+  await expect(page.locator('[data-score]')).toHaveText('2 of 3 correct');
+  await expect(page.getByRole('button', { name: 'Approve rule' })).toHaveCount(0);
+  await expect(page.locator('skill-replay')).toContainText('Friday');
+  await press('Change rule');
   await page.locator('input[value=explicit]').check();
-  await press('Replay 3 notes');
-  await press('Approve edit');
+  await press('Test on 3 notes');
+  await press('Approve rule');
   await expect(page.locator('[data-outcome]')).toContainText('approved');
   await press('Start over');
-  await expect(page.locator('skill-replay')).toContainText('Suggest an edit');
+  await expect(page.locator('skill-replay')).toContainText('Fix the deadline');
 });
 test('keyboard navigation on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 812 });
@@ -62,4 +64,24 @@ test('portfolio topics, theme continuity and local-only search', async ({ page }
     await expect(page.locator('#answer')).toContainText(phrase);
   }
   expect(sent).toEqual([]);
+});
+
+test('motion preference and interactive work on a phone', async ({page}) => {
+  await page.setViewportSize({width: 360, height: 760});
+  await page.goto('/');
+  await page.locator('#motion').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-motion','off');
+  await page.locator('.jump a[href="#ramp"]').click();
+  for (const name of ['Fix the deadline','Test on 3 notes','Approve rule','Start over']) {
+    await page.getByRole('button',{name, exact:true}).click();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  }
+  await page.locator('.jump a[href="#method"]').click();
+  await page.getByRole('button',{name:'3D point cloud'}).click();
+  await expect(page.locator('radio-depth .count')).not.toBeEmpty();
+  await page.locator('radio-depth canvas').press('ArrowLeft');
+  await page.getByRole('button',{name:'Reset 3D view'}).click();
+  await page.getByRole('button',{name:'Split'}).click();
+  await expect(page.locator('#depth')).toBeEnabled();
 });
