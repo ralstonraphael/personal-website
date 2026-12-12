@@ -103,35 +103,54 @@ test('tutorial starts on request with captions and pauses offscreen', async ({ p
 });
 
 for (const width of [320, 1280]) {
-  test('explore all three modeling skills at ' + width, async ({page})=>{
-    await page.setViewportSize({width, height: 840});
-    await page.emulateMedia({reducedMotion:'reduce'});
+  test('explore all three modeling skills at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#method');
-    await page.getByRole('button',{name:'Outlining',exact:true}).click();
+    await page.getByRole('button', { name: 'Outlining', exact: true }).click();
     await expect(page.locator('#trace')).toBeVisible();
     await page.locator('#trace').press('Home');
     await expect(page.locator('#trace')).toHaveValue('0');
-    await page.getByRole('button',{name:'Exploded diagram',exact:true}).click();
+    await page.getByRole('button', { name: 'Exploded diagram', exact: true }).click();
     await expect(page.locator('#pieces image')).toHaveCount(6);
     await page.locator('#separation').press('Home');
     await expect(page.locator('#separation')).toHaveValue('0');
     await page.locator('#separation').press('End');
     await expect(page.locator('#separation')).toHaveValue('100');
-    await page.getByRole('button',{name:'The Depth Method',exact:true}).click();
+    await page.getByRole('button', { name: 'The Depth Method', exact: true }).click();
     await expect(page.locator('#depth')).toBeVisible();
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
-test('three lessons play on demand, one at a time',async ({page})=>{
-  await page.setViewportSize({width:1440,height:950});
-  await page.emulateMedia({reducedMotion:'reduce'});
+test('three lessons play on demand, one at a time', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#videos');
-  const clips=page.locator('#videos video');
+  const clips = page.locator('#videos video');
   await expect(clips).toHaveCount(3);
-  await clips.evaluateAll(list=>list.forEach(v=>v.muted=true));
-  for (let i=0;i<3;i++){
+  await clips.evaluateAll((list) => list.forEach((v) => (v.muted = true)));
+  for (let i = 0; i < 3; i++) {
     await page.locator('#videos .cover-play').nth(i).click();
-    await expect.poll(()=>clips.nth(i).evaluate(v=>v.currentTime)).toBeGreaterThan(.05);
-    await expect.poll(()=>clips.evaluateAll(list=>list.filter(v=>!v.paused).length)).toBe(1);
+    await expect.poll(() => clips.nth(i).evaluate((v) => v.currentTime)).toBeGreaterThan(0.05);
+    await expect.poll(() => clips.evaluateAll((list) => list.filter((v) => !v.paused).length)).toBe(1);
   }
+});
+test('mobile clip picker pauses the previous lesson and supports keyboard switching', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#exploded-diagram');
+  await expect(page.locator('#separation')).toBeVisible();
+  await page.locator('.jump a[href="#videos"]').click();
+  const picker = page.locator('.reel-picker');
+  await picker.getByRole('button', { name: 'Depth' }).press('Enter');
+  const v = page.locator('#clip-depth video');
+  await v.evaluate((el) => (el.muted = true));
+  await page.locator('#clip-depth .cover-play').click();
+  await expect(v).toHaveJSProperty('paused', false);
+  await picker.getByRole('button', { name: 'Heatmap' }).click();
+  await expect(v).toHaveJSProperty('paused', true);
+  await expect(page.locator('#clip-tip video')).toBeVisible();
+  await expect(page.locator('#videos video:visible')).toHaveCount(1);
 });

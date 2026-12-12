@@ -1,4 +1,7 @@
 ---
+import Icon from './Icon.astro';
+import depth from '../data/depth.json';
+import tip from '../data/tip.json';
 interface Props {
   href: string;
 }
@@ -27,123 +30,135 @@ const cues = [
   [20.24, 'You can see from these references'],
   [21.54, 'I was able to create this custom icon.'],
 ] as const;
+
+const lessons = [
+  {
+    slug: 'icons',
+    poster: 'tiktok-roblox-icons',
+    title: 'Match an icon set',
+    description:
+      'I give Claude three examples and ask it to describe the outlines, shading and highlights. Then I use that guide to make a crown.',
+    duration: 23.8,
+    chapters,
+    cues,
+  },
+  {
+    slug: 'depth',
+    poster: 'depth',
+    title: 'Read a depth map',
+    description:
+      'A photo shows the dial’s shape. A depth estimate helps the agent see how far the dial sticks out before it builds the radio in Blender.',
+    ...depth,
+  },
+  {
+    slug: 'tip',
+    poster: 'tip',
+    title: 'Test a tutorial',
+    description:
+      'I use simulated paths to look for confusing turns. The heatmap suggests where to watch real players during a playtest.',
+    ...tip,
+  },
+];
 const time = (s: number) => '00:00:' + s.toFixed(3).padStart(6, '0');
-const vtt =
-  'WEBVTT\n\n' +
-  cues
-    .map(
-      ([start, text], i) => time(start) + ' --> ' + time(cues[i + 1]?.[0] ?? 23.8) + '\n' + text + '\n\n',
-    )
-    .join('');
-const track = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vtt);
+const timestamp = (s: number) => '0:' + String(Math.floor(s)).padStart(2, '0');
+const vtt = (lesson: (typeof lessons)[number]) =>
+  'data:text/vtt;charset=utf-8,' +
+  encodeURIComponent(
+    'WEBVTT\n\n' +
+      lesson.cues
+        .map(
+          ([start, line], i) =>
+            time(Number(start)) +
+            ' --> ' +
+            time(Number(lesson.cues[i + 1]?.[0] ?? lesson.duration)) +
+            '\n' +
+            line +
+            '\n\n',
+        )
+        .join(''),
+  );
 ---
 
-<icon-lesson id="videos" role="region" aria-labelledby="video-heading">
-  <div class="layout">
-    <div class="intro-copy">
-      <div class="byline">
-        <span>TikTok</span>
-        <span aria-hidden="true">/</span>
-        <a href={href}>
-          @oddblockstudios
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M3 13 13 3M4 3h9v9" />
-          </svg>
-        </a>
-      </div>
-      <h3 id="video-heading">
-        One more icon,
-        <br />
-        <em>same style.</em>
-      </h3>
-      <p>
-        On TikTok, I teach Roblox developers how to use AI. Here’s how I turned three familiar icons into
-        a matching crown.
-      </p>
-    </div>
-    <div class="stage">
-      <svg class="stamp star" width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M50 6 64 34 96 39 73 61 78 94 50 79 22 94 27 61 4 39 36 34Z" />
-      </svg>
-      <svg class="stamp crown" width="100" height="88" viewBox="0 0 100 88" aria-hidden="true">
-        <path d="M15 62 6 18l26 19L50 7l18 30 26-19-9 44ZM18 75h64" />
-      </svg>
-      <div class="player">
-        <video
-          width="432"
-          height="768"
-          playsinline
-          controls
-          preload="none"
-          aria-label="How I make matching Roblox icons with AI"
-          poster="./media/tiktok-roblox-icons.webp"
-          src="./media/icons.mp4"
-        >
-          <track kind="captions" label="English" srclang="en" src={track} default />
-          <a href="./media/icons.mp4">Watch the tutorial excerpt</a>
-        </video>
-        <button
-          type="button"
-          class="cover-play"
-          hidden
-          aria-label="Watch clip 0:24, Roblox icon tutorial"
-        >
-          <span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d="M3 1 15 8 3 15Z" />
-            </svg>
-            Watch clip <small>0:24</small>
-          </span>
-        </button>
-      </div>
-    </div>
-    <div class="guide">
-      <div class="chapters" role="group" aria-label="Play from a chapter" hidden>
-        {chapters.map(([start, label]) => (
-          <button type="button" data-start={start}>
-            <span class="stamp-time">0:{String(Math.floor(start)).padStart(2, '0')}</span>
-            <span>{label}</span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path d="M4 2 14 8 4 14Z" />
-            </svg>
-          </button>
-        ))}
-      </div>
-      <div role="status"></div>
-      <details>
-        <summary>
-          Transcript
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path d="M2 8h12m-6-6v12" />
-          </svg>
-        </summary>
-        <p>{cues.map((c) => c[1]).join(' ')}</p>
-      </details>
-    </div>
+<section id="videos" aria-labelledby="video-heading">
+  <div class="eyebrow">
+    TikTok <b>·</b> Video tutorials
   </div>
-</icon-lesson>
-
+  <div class="section-head">
+    <h3 id="video-heading">
+      How I build <em>with AI</em>
+    </h3>
+    <a class="line" href={href}>
+      @oddblockstudios <Icon name="out" size={16} />
+    </a>
+  </div>
+  <div class="reel-picker" role="group" aria-label="Choose a video" hidden>
+    {['Icons', 'Depth', 'Heatmap'].map((label, i) => (
+      <button
+        type="button"
+        aria-controls={'clip-' + lessons[i].slug}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  <div class="lessons">
+    {lessons.map((lesson) => (
+      <portfolio-lesson id={'clip-' + lesson.slug} data-duration={lesson.duration}>
+        <div class="player">
+          <video
+            width="432"
+            height="768"
+            playsinline
+            controls
+            preload="none"
+            aria-label={lesson.title}
+            poster={'./media/' + lesson.poster + '.webp'}
+            src={'./media/' + lesson.slug + '.mp4'}
+          >
+            <track kind="captions" label="English" srclang="en" src={vtt(lesson)} default />
+            <a href={'./media/' + lesson.slug + '.mp4'}>Watch {lesson.title}</a>
+          </video>
+          <button
+            class="cover-play"
+            type="button"
+            hidden
+            aria-label={'Play ' + lesson.title + ' ' + timestamp(Math.round(lesson.duration))}
+          >
+            <span>
+              <Icon name="play" size={19} />
+            </span>
+            <small>{timestamp(Math.round(lesson.duration))}</small>
+          </button>
+        </div>
+        <div class="guide">
+          <h4>{lesson.title}</h4>
+          <p>{lesson.description}</p>
+          <div role="status"></div>
+          <details>
+            <summary>
+              Chapters &amp; transcript <Icon name="plus" size={16} />
+            </summary>
+            <div class="chapters" role="group" aria-label={'Chapters for ' + lesson.title} hidden>
+              {lesson.chapters.map(([start, label]) => (
+                <button type="button" data-start={start}>
+                  <span class="stamp-time">{timestamp(Number(start))}</span>
+                  <span>{label}</span>
+                  <Icon name="play" size={14} />
+                </button>
+              ))}
+            </div>
+            <p>{lesson.cues.map((c) => c[1]).join(' ')}</p>
+          </details>
+        </div>
+      </portfolio-lesson>
+    ))}
+  </div>
+</section>
 <script is:inline>
   (() => {
-    if (customElements.get('icon-lesson')) return;
-    class IconLesson extends HTMLElement {
+    if (customElements.get('portfolio-lesson')) return;
+    class PortfolioLesson extends HTMLElement {
       disconnectedCallback() {
         this.dispose?.();
       }
@@ -160,7 +175,9 @@ const track = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vtt);
           const t = video.currentTime;
           list.forEach((button, index) => {
             const start = +button.dataset.start;
-            const end = list[index + 1] ? +list[index + 1].dataset.start : video.duration || 23.8;
+            const end = list[index + 1]
+              ? +list[index + 1].dataset.start
+              : video.duration || Number(this.dataset.duration);
             if (t >= start && t < end && !video.ended && play.hidden) {
               button.setAttribute('aria-current', 'time');
               button.style.setProperty('--progress', String((t - start) / (end - start)));
@@ -193,6 +210,10 @@ const track = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vtt);
         on(play, 'click', () => startAt(0));
         list.forEach((button) => on(button, 'click', () => startAt(+button.dataset.start)));
         on(video, 'timeupdate', update);
+        on(video, 'play', () => {
+          for (const other of document.querySelectorAll('#videos video'))
+            if (other !== video) other.pause();
+        });
         on(video, 'ended', () => {
           const wasFocused = document.activeElement === video;
           video.load();
@@ -224,128 +245,94 @@ const track = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vtt);
         chapters.hidden = false;
       }
     }
-    customElements.define('icon-lesson', IconLesson);
+    customElements.define('portfolio-lesson', PortfolioLesson);
+    const picker = document.querySelector('.reel-picker');
+    const picks = [...picker.querySelectorAll('button')];
+    const lessons = picks.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+    const phone = matchMedia('(max-width: 560px)');
+    let selected = 0;
+    function showSelected() {
+      picker.hidden = !phone.matches;
+      lessons.forEach((lesson, i) => {
+        const visible = i === selected || !phone.matches;
+        if (!visible) lesson.querySelector('video').pause();
+        lesson.hidden = !visible;
+        picks[i].setAttribute('aria-pressed', String(i === selected));
+      });
+    }
+    picks.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          selected = i;
+          showSelected();
+        }),
+    );
+    phone.addEventListener('change', showSelected);
+    showSelected();
   })();
 </script>
 
 <style>
-  icon-lesson {
+  #videos {
     display: block;
     container-type: inline-size;
     border-top: 1px solid var(--border);
     padding-top: clamp(38px, 5vw, 82px);
   }
-  [hidden] {
+  #videos [hidden] {
     display: none !important;
   }
-  .layout {
-    display: grid;
-    grid-template-columns: 0.96fr 1.04fr;
-    grid-template-rows: auto auto;
-    grid-template-areas: 'stage intro' 'stage guide';
-    column-gap: 7%;
-    row-gap: 25px;
-  }
-  .intro-copy {
-    grid-area: intro;
-    align-self: end;
-  }
-  .byline,
-  .byline a,
-  .cover-play span,
-  summary {
+  .reel-picker {
     display: flex;
-    align-items: center;
+    margin-top: 20px;
+    background: var(--wash);
+    border-radius: 15px;
+    padding: 4px;
   }
-  .byline {
-    color: var(--fade);
-    gap: 11px;
-    font: 500 clamp(11px, 1.4cqi, 13px) var(--mono, monospace);
-    margin-bottom: 20px;
+  .reel-picker button {
+    flex: 1;
+    padding: 11px 4px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 550;
   }
-  .byline a {
-    gap: 5px;
-    color: var(--ink);
+  .reel-picker button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
   }
-  .byline a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  h3 {
-    text-wrap: balance;
-    font-size: clamp(42px, 5.65cqi, 65px);
-  }
-  h3 em {
-    white-space: nowrap;
-  }
-  .stage {
-    position: relative;
-    isolation: isolate;
-    grid-area: stage;
+  .lessons {
     display: grid;
-    place-items: center;
-    overflow: hidden;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(18px, 3cqi, 35px);
+    margin-top: 34px;
+  }
+  portfolio-lesson {
     min-width: 0;
-    align-self: center;
-    border-radius: 22px;
-    padding: clamp(24px, 3.35cqi, 42px) 12px;
-    background: radial-gradient(ellipse at 36% 9%, #d2efff, #9bcefa 68%, #8dbdec);
-    color: #37719c;
-  }
-  :global(html[data-theme='dark']) .stage {
-    background: radial-gradient(ellipse at 30% 24%, #204679, #182a4b 68%, #16223f);
-    color: #b1daff;
-  }
-  .stage::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(currentColor 0.85px, transparent 1px) center / 16px 16px;
-    opacity: 0.28;
-    z-index: -1;
-  }
-  .stamp {
-    position: absolute;
-    width: 28%;
-    height: auto;
-    z-index: -1;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.3;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    opacity: 0.48;
-  }
-  .star {
-    left: -2%;
-    top: 12%;
-    transform: rotate(-15deg);
-  }
-  .crown {
-    right: -2%;
-    bottom: 14%;
-    transform: rotate(14deg);
+    display: block;
   }
   .player {
+    width: 100%;
     position: relative;
-    width: min(100%, clamp(227px, 24cqi, 273px));
     aspect-ratio: 9/16;
-    border-radius: 19px;
-    background: #101f33;
-    box-shadow:
-      0 18px 44px -14px #09274773,
-      0 2px 5px #0b2e503b;
+    overflow: hidden;
+    border-radius: 23px;
+    background: var(--wash);
+    box-shadow: 0 12px 24px -20px #0a172f8c;
   }
   video,
   .cover-play {
-    display: block;
     width: 100%;
     height: 100%;
+    display: block;
     border-radius: inherit;
+  }
+  video {
+    object-fit: contain;
   }
   video::cue {
     font:
-      500 14px/1.3 Geist,
+      500 15px/1.3 Geist,
       sans-serif;
     color: white;
     background: #080c17ef;
@@ -353,29 +340,51 @@ const track = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vtt);
   .cover-play {
     position: absolute;
     inset: 0;
-    background: linear-gradient(transparent 63%, #02061294);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    background: linear-gradient(transparent 64%, #040d239c);
+    padding: clamp(14px, 2cqi, 23px);
     color: white;
   }
+  .cover-play span,
+  .cover-play small {
+    background: #10182c7d;
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    border: 1px solid #ffffff80;
+    display: grid;
+    place-items: center;
+  }
   .cover-play span {
-    position: absolute;
-    bottom: 7%;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 12px 17px;
-    border-radius: 100px;
-    gap: 9px;
-    background: #fff;
-    color: #101f33;
-    white-space: nowrap;
-    font-size: 14px;
-    font-weight: 560;
+    width: 54px;
+    height: 54px;
+    background: white;
+    color: #0e192b;
+  }
+  .cover-play :global(svg) {
+    fill: currentColor;
+    margin-left: 3px;
   }
   .cover-play small {
-    font: 12px var(--mono, monospace);
+    padding: 6px 12px;
+    font: 13px var(--mono);
+  }
+  .player :is(video, button):focus-visible {
+    outline: 3px solid #ffb958;
+    outline-offset: -5px;
   }
   .guide {
-    grid-area: guide;
-    min-width: 0;
+    padding-top: 24px;
+  }
+  #videos .guide p {
+    font-size: clamp(15px, 1.48cqi, 17px);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+  .guide details {
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
   }
   .chapters {
     border-top: 1px solid var(--border);
@@ -432,35 +441,83 @@ const track = 'data:text/vtt;charset=utf-8,' + encodeURIComponent(vtt);
     font-size: 15px;
     margin-top: 0;
   }
-  @container (max-width: 710px) {
-    .layout {
+
+  .guide summary {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #videos .guide details p {
+    font-size: 15px;
+    margin-top: 16px;
+  }
+  @container (max-width:750px) {
+    .lessons {
       grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      grid-template-areas: 'intro' 'stage' 'guide';
-      gap: 24px;
+      gap: 28px;
+      margin-top: 18px;
+    }
+    portfolio-lesson {
+      display: grid;
+      grid-template-columns: minmax(0, 40%) 1fr;
+      align-items: start;
+      gap: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 26px;
+    }
+    .guide {
+      padding-top: 0;
+    }
+    .chapters button {
+      font-size: 14px;
+    }
+  }
+  @container (max-width:510px) {
+    .section-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 18px;
+    }
+    portfolio-lesson {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 0;
+      border: none;
     }
     .player {
-      width: min(100%, clamp(210px, 62cqi, 280px));
+      width: min(100%, 270px, 55svh);
+      justify-self: center;
     }
-    .byline {
-      margin-bottom: 14px;
+    .guide {
+      width: 100%;
     }
-    .byline a {
-      min-height: 30px;
+    .lessons {
+      margin-top: 16px;
+    }
+    .section-head {
+      gap: 10px;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion='off'])) portfolio-lesson:not([hidden]) {
+      animation: clip-in 0.32s ease-out;
+    }
+    @keyframes clip-in {
+      from {
+        opacity: 0.5;
+        transform: translateY(6px);
+      }
+    }
     :global(html:not([data-motion='off'])) .cover-play span {
-      transition: transform 0.22s;
+      transition: scale 0.32s cubic-bezier(0.18, 0.8, 0.24, 1.5);
     }
     :global(html:not([data-motion='off'])) .cover-play:hover span {
-      transform: translate(-50%, -3px);
+      scale: 1.12;
+    }
+    :global(html:not([data-motion='off'])) .cover-play:active span {
+      scale: 0.95;
     }
     :global(html:not([data-motion='off'])) .chapters button[aria-current]::after {
       transition: transform 0.24s linear;
     }
-  }
-  :global(html[data-motion='off']) button {
-    transition: none;
   }
 </style>

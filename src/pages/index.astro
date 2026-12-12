@@ -5,7 +5,7 @@ import '../styles/site.css';
 import '../styles/motion.css';
 import Social from '../components/Social.astro';
 import Bay from '../components/Bay.astro';
-import DepthDemo from '../components/DepthDemo.astro';
+import ModelLab from '../components/ModelLab.astro';
 import RampDemo from '../components/RampDemo.astro';
 import Icon from '../components/Icon.astro';
 import profile from '../../profile.json';
@@ -166,7 +166,7 @@ const fmt = (date) =>
               Ramp
             </a>
             <a href="#games">Games</a>
-            <a href="#method">3D</a>
+            <a href="#method">3D skills</a>
             <a href="#videos">TikTok</a>
           </div>
           <RampDemo />
@@ -229,26 +229,7 @@ const fmt = (date) =>
               ))}
             </div>
           </article>
-          <article class="feature method" id="method">
-            <div class="story">
-              <div class="eyebrow">
-                Blender <b>·</b> Open source
-              </div>
-              <h3>The Depth Method</h3>
-              <p>
-                How far should the dial stick out? I built a skill that helps a coding agent turn a single
-                reference image into an editable 3D prop.
-              </p>
-              <p>
-                Slide across the radio to compare the photo with its depth map. Brighter areas are closer.
-                Switch to 3D and rotate the surface to see where the camera couldn’t look.
-              </p>
-              <a class="line" href={skills + '#the-depth-method'}>
-                Read the skill <Icon name="out" size={16} />
-              </a>
-            </div>
-            <DepthDemo />
-          </article>
+          <ModelLab href={skills} />
           <Social href={tiktok} />
         </div>
         <details class="archive">

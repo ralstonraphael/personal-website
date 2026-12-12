@@ -312,7 +312,7 @@
         "https://github.com/ralstonraphael/oddblock-skills"
       ],
       "evidenceNote": "Two public Roblox games verified December 12. No claims about player feedback.",
-      "whatIsThis": "Ralston works with Ronan on Spear The Fish and Rob a Ragdoll Boss at Oddblock Studios. Both games are public on Roblox. He shares AI game development techniques on TikTok as @oddblockstudios. His open-source Depth Method uses a predicted depth map to guide Blender modeling from a reference image.",
+      "whatIsThis": "Ralston works with Ronan on Spear The Fish and Rob a Ragdoll Boss at Oddblock Studios. Both games are public on Roblox. He shares AI game development techniques on TikTok as @oddblockstudios. His open-source Depth Method uses a predicted depth map to guide Blender modeling from a reference image. He uses outlining to trace the silhouette and exploded diagrams to show how the parts fit together.",
       "whyThisChoice": "Agents drive Roblox Studio and Blender through their MCP servers, so two people can build a game's worth of content.",
       "whatBreaks": "An agent can edit the wrong object or ship an untested change, so every change needs a check in Studio.",
       "whatILearned": "Driving Roblox Studio and Blender through MCP, the agent is only as good as what it can see; screenshots and checks after every change matter more than the prompt.",

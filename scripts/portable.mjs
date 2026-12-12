@@ -6,7 +6,8 @@ if (!target) throw new Error('Specify a new destination directory');
 const read = (file) => readFile(join('dist', file), 'utf8');
 const write = (file, s) => writeFile(join(target, file), s);
 await cp('dist', target, { recursive: true, force: false, errorOnExist: true });
-let home = await read('index.html');
+// The cross-origin font preload is blocked on file URLs. Load via the stylesheet.
+let home = (await read('index.html')).replace(/<link rel="preload"[^>]+as="font"[^>]*>/g, '');
 // file:// cannot load module scripts from sibling files. Inline each self-contained
 // Astro entry so motion and interaction work offline with the same module semantics.
 for (const [tag, file] of home.matchAll(

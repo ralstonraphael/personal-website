@@ -1,7 +1,7 @@
 // Local topic lookup. Supply approvedSlice(profile), never the raw profile.
 // Only matching selects a record. No user-provided text goes into the answer.
 const topics = [
-  [/\b(depth method|depth map|blender)\b/, 'roblox-game'],
+  [/\b(depth method|depth map|blender|outlining|outline|exploded (?:diagrams?|views?))\b/, 'roblox-game'],
   [
     /\b(roblox|games?|oddblock|oblox|luau|spear the fish|ragdoll|blender|tik ?tok|oddblockstudios)\b/,
     'roblox-game',

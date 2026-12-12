@@ -1,0 +1,427 @@
+---
+import DepthDemo from './DepthDemo.astro';
+import Icon from './Icon.astro';
+const { href } = Astro.props;
+const studies = [
+  [
+    'depth',
+    'The Depth Method',
+    'Drag across the depth map. Brighter areas are closer. Switch to 3D to see how far the dial sticks out.',
+  ],
+  [
+    'outline',
+    'Outlining',
+    'I trace the silhouette first, then smooth the corners. Move the slider to compare the shape with the original.',
+  ],
+  [
+    'parts',
+    'Exploded diagram',
+    'I break the radio into parts. Slide them together to see how the dial and speaker sit on the faceplate.',
+  ],
+];
+// Same orthographic camera and origin for all six groups of the original Blender scene.
+// The offsets are the screen-space displacements at full separation in a 640×480 view.
+const parts = [
+  ['case', 132, -48],
+  ['handle', 132, -99],
+  ['face', -26, 9],
+  ['display', -197, -83],
+  ['speaker', -153, 87],
+  ['dial', -125, 106],
+];
+const outlines = [
+  'M198 96 198 73 Q198 54 214 58 L444 100 Q456 102 455 115 L454 144 523 157 Q543 161 543 184 L543 358 Q543 376 528 383 L468 415 Q459 419 445 416 L427 413 411 423 368 416 368 403 169 367 154 376 112 368 112 356 Q96 354 96 337 L96 153 Q96 140 109 132 L171 98 Q179 93 198 96 Z',
+  'M232 102 V96 L418 130 V136 Z',
+  'M198 86 V120 Q198 124 203 125 L220 128 232 122 V98 M200 87 L443 130 455 123 M418 127 V159 Q418 164 422 165 L442 168 454 161 V143 M443 131 V166 M220 91 V126',
+  'M104 137 Q109 132 124 135 L455 194 Q474 197 474 216 L474 392 Q474 411 459 416 M470 205 537 169',
+  'M114 159 Q105 158 105 168 L105 333 Q105 340 113 342 L436 400 Q445 402 445 393 L445 229 Q445 221 437 220 Z',
+  'M153 201 C198 181 251 229 248 282 Q248 327 210 339',
+  'M113 262 C113 220 145 190 182 203 C219 216 241 254 239 293 C237 328 207 353 169 339 C134 326 113 294 113 262 Z',
+  'M288 234 Q288 226 298 223 L408 243 Q415 244 415 251 L415 267 Q415 272 404 275 L293 254 Q288 253 288 249 Z M290 229 L403 249 Q407 250 407 254 V273',
+  'M318 317 L353 297 C383 285 410 333 382 349 L344 368 M306 338 C306 309 339 306 353 333 C367 365 337 385 315 360 Q306 350 306 338 Z',
+];
+---
+
+<article class="feature method" id="method" aria-labelledby="method-name">
+  <div class="story">
+    <div class="eyebrow">
+      Blender <b>·</b> AI modeling skills
+    </div>
+    <h3 id="method-name">
+      One radio, <em>three skills.</em>
+    </h3>
+    <p>I use these techniques to help an AI agent turn a reference image into an editable 3D model.</p>
+    <div class="methods" role="group" aria-label="Choose a modeling skill">
+      {studies.map(([id, name, copy], i) => (
+        <div class="choice">
+          <button
+            type="button"
+            data-study={id}
+            aria-controls={'study-' + id}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            <span aria-hidden="true">0{i + 1}</span>
+            {name}
+            <Icon name="arrow" size={19} />
+          </button>
+          <p hidden={i !== 0}>{copy}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="workbench">
+    <div id="study-depth">
+      <DepthDemo />
+    </div>
+    <div id="study-outline" class="sheet" hidden>
+      <div class="drawing">
+        <svg
+          id="tracing"
+          viewBox="0 0 640 480"
+          role="img"
+          aria-label="The radio’s silhouette and front controls traced in smooth blue curves"
+        >
+          <image href="./media/radio-reference.webp" width="640" height="480" opacity=".2" />
+          <g
+            stroke="#104b83"
+            stroke-width="3.4"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            {outlines.map((d) => (
+              <path d={d} pathLength="1" stroke-dasharray="1" />
+            ))}
+          </g>
+          <g class="points" fill="#fff" stroke="#066dc5" stroke-width="3">
+            {[
+              [198, 96],
+              [455, 115],
+              [523, 157],
+              [543, 358],
+              [96, 153],
+              [96, 337],
+              [114, 159],
+              [445, 393],
+              [113, 262],
+              [239, 293],
+              [306, 338],
+              [415, 251],
+            ].map(([cx, cy]) => (
+              <circle cx={cx} cy={cy} r="5" />
+            ))}
+          </g>
+        </svg>
+      </div>
+      <label>
+        Photo
+        <input
+          id="trace"
+          type="range"
+          aria-label="Trace the radio outline"
+          value="100"
+          min="0"
+          max="100"
+        />
+        Drawing
+      </label>
+    </div>
+    <div id="study-parts" class="sheet" hidden>
+      <div class="drawing">
+        <svg
+          id="pieces"
+          viewBox="0 0 640 480"
+          role="img"
+          aria-label="A radio separated into six groups on dashed alignment guides"
+        >
+          <g class="guides" fill="none" stroke="#885530" stroke-width="1.7" stroke-dasharray="6 6">
+            <path d="M384 60v88 M524 86v88 M186 201 344 144 M380 355 538 298 M81 348 208 270 M137 149 308 241 M204 410 303 313" />
+          </g>
+          {parts.map(([part, x, y]) => (
+            <image
+              href={'./media/radio/' + part + '.webp'}
+              width="640"
+              height="480"
+              data-x={x}
+              data-y={y}
+              transform={`translate(${320 + Number(x)} ${240 + Number(y)}) scale(.64) translate(-320 -240)`}
+            />
+          ))}
+          <g
+            class="labels"
+            fill="#543e30"
+            font-size="20"
+            font-family="Geist,sans-serif"
+            font-weight="550"
+            text-anchor="middle"
+          >
+            <text x="293" y="46">
+              Handle
+            </text>
+            <text x="537" y="355">
+              Case
+            </text>
+            <text x="132" y="117">
+              Display
+            </text>
+            <text x="88" y="425">
+              Speaker
+            </text>
+            <text x="337" y="390">
+              Faceplate
+            </text>
+            <text x="193" y="462">
+              Dial
+            </text>
+          </g>
+        </svg>
+      </div>
+      <label>
+        Assembled
+        <input
+          id="separation"
+          type="range"
+          aria-label="Separate the radio parts"
+          value="100"
+          min="0"
+          max="100"
+        />
+        Exploded
+      </label>
+    </div>
+  </div>
+  <a class="line" href={href + '#the-depth-method'}>
+    Depth Method on GitHub <Icon name="out" size={15} />
+  </a>
+</article>
+<script>
+  const method = document.getElementById('method')!;
+  const trace = method.querySelector<HTMLInputElement>('#trace')!;
+  const explode = method.querySelector<HTMLInputElement>('#separation')!;
+  const layers = [...method.querySelectorAll<SVGImageElement>('#pieces image')];
+  const lines = [...method.querySelectorAll<SVGPathElement>('#tracing path')];
+  const ref = method.querySelector('#tracing image')!;
+  const points = method.querySelector('.points')!;
+  const guides = method.querySelectorAll('#pieces g');
+  function drawOutline(t: number) {
+    ref.setAttribute('opacity', String(1 - t * 0.94));
+    points.setAttribute('opacity', String(Math.max(0, (t - 0.85) / 0.15)));
+    lines.forEach((el, i) => {
+      const fraction = i === 0 ? t / 0.54 : (t - 0.36 - (i - 1) * 0.054) / 0.26;
+      el.setAttribute('stroke-dashoffset', String(1 - Math.max(0, Math.min(1, fraction))));
+    });
+  }
+  function separate(t: number) {
+    layers.forEach((layer) =>
+      layer.setAttribute(
+        'transform',
+        `translate(${320 + t * Number(layer.dataset.x)} ${240 + t * Number(layer.dataset.y)}) scale(${1 - 0.36 * t}) translate(-320 -240)`,
+      ),
+    );
+    guides.forEach((g) => g.setAttribute('opacity', String(Math.max(0, (t - 0.77) / 0.23))));
+  }
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const motion = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
+  let frame = 0;
+  function paint() {
+    cancelAnimationFrame(frame);
+    separate(explode.valueAsNumber / 100);
+    drawOutline(trace.valueAsNumber / 100);
+  }
+  paint();
+  for (const slider of [trace, explode]) {
+    slider.oninput = paint;
+    slider.addEventListener('pointerdown', paint);
+  }
+  const buttons = method.querySelectorAll<HTMLButtonElement>('[data-study]');
+  for (const button of buttons)
+    button.onclick = () => {
+      paint();
+      const study = button.dataset.study!;
+      const target = document.getElementById('study-' + study)!;
+      for (const tab of buttons) {
+        const active = button === tab;
+        tab.setAttribute('aria-pressed', String(active));
+        tab.parentElement!.querySelector('p')!.hidden = !active;
+        document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = !active;
+      }
+      if (study === 'depth' || !motion()) return;
+      const start = performance.now();
+      const draw = study === 'parts' ? separate : drawOutline;
+      const to = (study === 'parts' ? explode : trace).valueAsNumber / 100;
+      function tick(now: number) {
+        const t = Math.min(1, Math.max(0, (now - start) / 850));
+        if (!motion() || target.hidden) {
+          paint();
+          return;
+        }
+        draw(to * t * t * (3 - 2 * t));
+        if (t < 1) frame = requestAnimationFrame(tick);
+      }
+      draw(0);
+      frame = requestAnimationFrame(tick);
+    };
+  function openLinkedStudy() {
+    const id =
+      location.hash === '#outlining' ? 'outline' : location.hash === '#exploded-diagram' ? 'parts' : null;
+    if (!id) return;
+    method.querySelector<HTMLButtonElement>('[data-study="' + id + '"]')?.click();
+    method.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', openLinkedStudy);
+  openLinkedStudy();
+</script>
+<style>
+  #method {
+    grid-template-columns: 0.91fr 1.09fr;
+    column-gap: 6%;
+    row-gap: 24px;
+  }
+  .workbench {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  #method .story {
+    align-self: end;
+  }
+  #method .line {
+    align-self: start;
+    justify-self: start;
+  }
+  #method h3 {
+    font-size: clamp(46px, 4.4vw, 62px);
+  }
+  #method h3 em {
+    white-space: nowrap;
+  }
+  .methods {
+    margin-top: 24px;
+  }
+  .choice {
+    border-top: 1px solid var(--border);
+  }
+  .choice:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .choice button {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    width: 100%;
+    padding: 15px 0;
+    text-align: left;
+    font-size: clamp(17px, 1.5vw, 21px);
+    font-weight: 545;
+    letter-spacing: -0.035em;
+  }
+  .choice button span {
+    font: 13px var(--mono);
+    letter-spacing: 0;
+    color: var(--fade);
+  }
+  .choice button :global(svg) {
+    margin-left: auto;
+    transition: rotate 0.24s ease-out;
+  }
+  .choice button:hover,
+  .choice button[aria-pressed='true'] {
+    color: #116ba3;
+  }
+  :global([data-theme='dark']) .choice button:is(:hover, [aria-pressed='true']) {
+    color: #94d6ff;
+  }
+  .choice button[aria-pressed='true'] :global(svg) {
+    rotate: 45deg;
+  }
+  #method .choice p {
+    font-size: 16px;
+    margin: 0 0 18px 31px;
+    line-height: 1.48;
+  }
+  .workbench {
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .sheet {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--wash);
+  }
+  .drawing {
+    position: relative;
+    background:
+      radial-gradient(#6b9bb05c 1px, transparent 1.2px) center/17px 17px,
+      #e8f5fe;
+  }
+  #study-parts .drawing {
+    background:
+      radial-gradient(#ad78543b 1px, transparent 1.2px) center/17px 17px,
+      #fff1db;
+  }
+  .drawing svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/3;
+  }
+  .sheet label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 4px 19px;
+    font-size: clamp(13px, 3cqi, 15px);
+    font-weight: 530;
+  }
+  .sheet input {
+    accent-color: var(--ink);
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    height: 40px;
+    cursor: ew-resize;
+  }
+  @media (max-width: 940px) {
+    #method {
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+    .workbench {
+      width: min(100%, 620px);
+      margin-inline: auto;
+    }
+    #method .story {
+      max-width: none;
+    }
+    .choice button {
+      padding: 11px 0;
+    }
+    #method .choice p {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .workbench {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    #method .line {
+      margin-top: 0;
+    }
+    #method {
+      row-gap: 18px;
+    }
+    #method h3 {
+      font-size: clamp(34px, 8vw, 46px);
+    }
+  }
+  @container (max-width:380px) {
+    .sheet label {
+      padding: 3px 12px;
+      gap: 9px;
+      min-height: 48px;
+    }
+    .labels {
+      font-size: 23px;
+    }
+  }
+</style>
