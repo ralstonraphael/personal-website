@@ -69,6 +69,7 @@ test("rule b: a skill pointing at a missing project is reported", () => {
 
 test("rule c: a skill used in shipped work backed only by a learning project fails", () => {
   const p = fresh();
+  p.projects.find(x => x.id === 'roblox-game').status = 'learning';
   p.skills.push({ name: "Luau", status: "used_in_shipped_work", projects: ["roblox-game"] });
   assert.ok(mentions(validateProfile(p), "Luau"));
 });

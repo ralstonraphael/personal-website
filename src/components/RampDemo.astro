@@ -1,0 +1,445 @@
+---
+const examples = [
+  { note: 'May 2', task: 'Send the brief.', due: '' },
+  { note: 'May 6', task: 'Book a room.', due: '' },
+  { note: 'May 8', task: 'Ship by May 9.', due: 'May 9' },
+];
+const steps = ['Pattern', 'Edit', 'Replay', 'Decision'];
+---
+
+<skill-replay role="region" aria-label="Self-improving skills simulation">
+  <div class="demo-head">
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      aria-hidden="true"
+    >
+      <path d="M20 11a8 8 0 0 0-14-4l-2 3m0-6v6h6M4 13a8 8 0 0 0 14 4l2-3m0 6v-6h-6" />
+    </svg>
+    <strong>Meeting notes</strong>
+    <span>Simulation</span>
+  </div>
+  <ol class="steps" aria-label="Review progress">
+    {steps.map((name, i) => (
+      <li aria-current={i === 0 ? 'step' : undefined}>{name}</li>
+    ))}
+  </ol>
+  <div class="scene">
+    <div data-panel>
+      <h4 tabindex="-1">Two invented deadlines</h4>
+      <p>
+        The skill uses the meeting date when a task has no deadline. Spot the pattern in these sample
+        notes.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Meeting</th>
+            <th>Task</th>
+            <th>Due date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {examples.map(({ note, task, due }) => (
+            <tr>
+              <td>{note}</td>
+              <td>{task}</td>
+              <td data-pass={String(!!due)}>
+                <span aria-label={due ? 'Correct' : 'Incorrect'} role="img">
+                  {due ? '✓' : '×'}
+                </span>{' '}
+                {due || note}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <noscript>
+        One possible fix is to keep only explicit deadlines. Replay all three examples, then ask the owner
+        to approve the edit.
+      </noscript>
+    </div>
+    <div data-panel hidden>
+      <h4 tabindex="-1">Choose a prompt edit</h4>
+      <p>Replace “Use the meeting date for missing deadlines” with one of these instructions.</p>
+      <fieldset aria-label="Candidate instructions">
+        <label>
+          <input type="radio" name="instruction" value="explicit" checked />
+          <span>Keep a deadline only if the task states one.</span>
+        </label>
+        <label>
+          <input type="radio" name="instruction" value="blank" />
+          <span>Leave the due date blank for every task.</span>
+        </label>
+      </fieldset>
+    </div>
+    <div data-panel hidden>
+      <h4 tabindex="-1" data-score></h4>
+      <p data-explanation></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Old date</th>
+            <th>New date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {examples.map(({ note, task, due }) => (
+            <tr>
+              <td>{task}</td>
+              <td>{due || note}</td>
+              <td data-task={task} data-due={due}></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div data-panel hidden>
+      <h4 tabindex="-1" data-outcome></h4>
+      <p data-summary></p>
+      <div class="commit">
+        <span data-version></span>
+        <strong data-rule></strong>
+      </div>
+    </div>
+  </div>
+  <div class="actions" hidden>
+    <button type="button" class="secondary" hidden></button>
+    <button type="button" class="primary">
+      <span>Suggest an edit</span>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="M1 8h13m-6-6 6 6-6 6" />
+      </svg>
+    </button>
+  </div>
+</skill-replay>
+
+<script>
+  class SkillReplay extends HTMLElement {
+    connectedCallback() {
+      const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
+        this.querySelector<T>(selector)!;
+      const panels = this.querySelectorAll<HTMLElement>('[data-panel]');
+      const steps = this.querySelectorAll<HTMLElement>('.steps li');
+      const primary = get<HTMLButtonElement>('.primary');
+      const secondary = get<HTMLButtonElement>('.secondary');
+      const explicit = get<HTMLInputElement>('input[value="explicit"]');
+      let stage = 0;
+      let passed = false;
+      const show = (next: number) => {
+        stage = next;
+        steps.forEach((node, i) => {
+          if (i === stage) node.setAttribute('aria-current', 'step');
+          else node.removeAttribute('aria-current');
+          node.classList.toggle('completed', i < stage);
+          panels[i].hidden = i !== stage;
+        });
+        secondary.hidden = stage === 0 || stage === 3;
+        secondary.textContent = stage === 1 ? 'Back' : passed ? 'Keep original' : 'Reject edit';
+        get('.primary span').textContent = [
+          'Suggest an edit',
+          'Replay 3 notes',
+          passed ? 'Approve edit' : 'Revise edit',
+          'Start over',
+        ][stage];
+        panels[stage].querySelector('h4')?.focus({ preventScroll: true });
+      };
+
+      function replay() {
+        const cases = panels[2].querySelectorAll<HTMLElement>('[data-due]');
+        let count = 0;
+        cases.forEach((cell) => {
+          const expected = cell.dataset.due;
+          // A deterministic stand-in for the two prompts, scoped to the sample notes.
+          const deadline = cell.dataset.task?.match(/\bby ([A-Z][a-z]+ \d{1,2})\b/)?.[1];
+          const actual = explicit.checked ? (deadline ?? '') : '';
+          const ok = actual === expected;
+          if (ok) count++;
+          cell.dataset.pass = String(ok);
+          cell.textContent = (ok ? '✓ ' : '× ') + (actual || 'Blank');
+        });
+        passed = count === cases.length;
+        get('[data-score]').textContent = count + ' of ' + cases.length + ' cases pass';
+        get('[data-explanation]').textContent = passed
+          ? 'The two guesses are gone. The real deadline survived. As the owner, would you accept this edit?'
+          : 'The guesses are gone, but the skill also dropped May 9. Try a narrower rule or reject this version.';
+        show(2);
+      }
+
+      function decide(approve: boolean) {
+        get('[data-outcome]').textContent = approve ? 'You approved the edit' : 'You kept the original';
+        get('[data-summary]').textContent = approve
+          ? 'Your decision updated the simulated skill. The replay alone couldn’t change it.'
+          : 'The proposed rule was set aside. The original skill still needs a fix for missing deadlines.';
+        get('[data-version]').textContent = approve ? 'Active rule / v2' : 'Active rule / v1';
+        get('[data-rule]').textContent = approve
+          ? 'Keep a deadline only if the task states one.'
+          : 'Use the meeting date for missing deadlines.';
+        show(3);
+      }
+
+      primary.onclick = () => {
+        if (stage === 0) show(1);
+        else if (stage === 1) replay();
+        else if (stage === 2) passed ? decide(true) : show(1);
+        else {
+          explicit.checked = true;
+          show(0);
+        }
+      };
+      secondary.onclick = () => (stage === 1 ? show(0) : decide(false));
+      get('.actions').hidden = false;
+    }
+  }
+  customElements.define('skill-replay', SkillReplay);
+</script>
+
+<style>
+  skill-replay {
+    --accent: #d5fa67;
+    --muted: #b9bab8;
+    --edge: #38393b;
+    display: block;
+    container-type: inline-size;
+    background: #18191b;
+    color: #faf9f5;
+    border: 1px solid #ffffff16;
+    border-radius: 20px;
+    padding: clamp(18px, 3vw, 32px);
+    color-scheme: dark;
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    min-width: 0;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .demo-head,
+  .steps,
+  .actions,
+  button,
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .demo-head svg {
+    color: var(--accent);
+  }
+  .demo-head strong {
+    font-weight: 550;
+  }
+  .demo-head span,
+  .steps,
+  th,
+  .commit span {
+    font: 500 11px/1.45 var(--mono, monospace);
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.035em;
+  }
+  .demo-head span {
+    margin-left: auto;
+  }
+  .steps {
+    margin: 26px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    flex: 1;
+    padding-top: 9px;
+    border-top: 3px solid var(--edge);
+  }
+  .steps .completed {
+    border-color: #81974b;
+  }
+  .steps [aria-current] {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  .scene {
+    min-height: 249px;
+  }
+  h4 {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(21px, 5.7cqi, 28px);
+    font-weight: 550;
+    line-height: 1.15;
+    color: inherit;
+    letter-spacing: -0.04em;
+    outline: none;
+  }
+  p {
+    margin: 9px 0 20px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    color: inherit;
+  }
+  td,
+  th {
+    border-bottom: 1px solid var(--edge);
+    text-align: left;
+    padding: 8px 0;
+  }
+  td {
+    font-size: 14px;
+  }
+  td:first-child,
+  td:nth-child(2),
+  th:not(:last-child) {
+    padding-right: 8px;
+  }
+  td:last-child,
+  th:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+  [data-pass='false'] {
+    color: #ffad96;
+  }
+  [data-pass='true'] {
+    color: var(--accent);
+  }
+  fieldset {
+    display: grid;
+    border: none;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  label,
+  .commit {
+    padding: 13px;
+    border: 1px solid var(--edge);
+    background: #ffffff04;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  label {
+    cursor: pointer;
+  }
+  label:has(:checked) {
+    background: #d5fa670b;
+    border-color: var(--accent);
+  }
+  input {
+    margin: 0;
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .commit {
+    padding: 22px;
+    display: grid;
+    gap: 10px;
+  }
+  .commit span {
+    color: var(--accent);
+  }
+  .commit strong {
+    font-weight: 500;
+    font-size: 18px;
+  }
+  .actions {
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+  button {
+    appearance: none;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .primary {
+    color: #18191b;
+    background: var(--accent);
+  }
+  .secondary {
+    color: inherit;
+    background: transparent;
+    border-color: #525354;
+  }
+  .primary:hover {
+    background: #e4ff9c;
+  }
+  .secondary:hover {
+    background: #303133;
+  }
+  :is(button, input):focus-visible {
+    outline: 2px solid #faf9f5;
+    outline-offset: 3px;
+  }
+  @container (width < 360px) {
+    .steps {
+      gap: 5px;
+      margin: 20px 0;
+    }
+    .steps,
+    .demo-head span,
+    th {
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+    td,
+    button {
+      font-size: 13px;
+    }
+    .actions {
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 9px 12px;
+      gap: 6px;
+    }
+    .scene {
+      min-height: 275px;
+    }
+    p,
+    label {
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-panel]:not([hidden]) {
+      animation: settle 0.24s ease-out;
+    }
+    @keyframes settle {
+      from {
+        transform: translateY(4px);
+        opacity: 0.45;
+      }
+    }
+  }
+</style>

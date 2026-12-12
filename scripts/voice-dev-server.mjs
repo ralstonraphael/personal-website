@@ -9,9 +9,9 @@ import { fileURLToPath } from 'node:url';
 import * as ask from '../api/ask.ts';
 import * as voice from '../api/voice.ts';
 
-const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.webp': 'image/webp', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const routes = { '/api/ask': ask, '/api/voice': voice };
 
 createServer(async (req, res) => {

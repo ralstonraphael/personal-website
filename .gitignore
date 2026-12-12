@@ -6,3 +6,9 @@ test-results/
 .DS_Store
 .venv/
 __pycache__/
+
+dist/
+.astro/
+public/profile.json
+public/ask/
+public/assets/

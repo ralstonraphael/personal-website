@@ -17,3 +17,10 @@
   alone. The loop has a step cap.
 - No model call inside a test that runs without a key; the billed eval is
   separate and skipped when OPENROUTER_API_KEY is unset.
+
+## Astro redesign
+
+- Run `npm ci` on Node 24. `npm run dev` prepares local assets, then serves Astro. Restart after profile or ask client edits. `npm run build` creates dist. Keep secrets out of public and dist.
+- Validate with `npm run validate`, `npm test`, `npm run test:browser` and `node scripts/local-eval.mjs`. The last command measures a deterministic matcher. Do not present it as a model comparison.
+- Keep statuses distinct. A Ramp prototype is not a production release. Never invent game reviews. Show the project name even when a short answer could omit it.
+- The week-specific main-branch instructions above are historical. For this redesign use a feature branch, separate review and an explicit release decision. No automated deployment or final tag.
