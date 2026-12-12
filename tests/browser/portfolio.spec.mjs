@@ -22,7 +22,19 @@ for (const width of [320, 390, 768, 1440]) {
 test('a regression must be revised before approval', async ({ page }) => {
   await page.goto('/#ramp');
   const press = (name) => page.getByRole('button', { name, exact: true }).click();
-  await press('Fix the deadline');
+  const demo = page.locator('skill-replay');
+  await expect(page.locator('#ramp a[href="https://ramp.com/glass"]')).toContainText('Glass');
+  await expect(page.locator('#ramp')).toContainText('Langfuse');
+  await expect(page.locator('#ramp')).toContainText('Dojo');
+  await expect(demo.locator('.pattern').first()).toContainText('Invented deadline');
+  await press('Failures');
+  await expect(demo.locator('.pattern').first()).toContainText('Misspelled nickname');
+  await expect(demo.locator('.pattern').first()).toContainText('1 laptop');
+  await press('Laptops');
+  await expect(demo.locator('.pattern').first()).toContainText('12 laptops');
+  await press('Open owner alert');
+  await expect(demo.locator('.phase:visible')).toContainText('Meeting notes');
+  await press('Review suggested fix');
   await page.locator('input[value=blank]').check();
   await press('Test on 3 notes');
   await expect(page.locator('[data-score]')).toHaveText('2 of 3 correct');
@@ -34,7 +46,8 @@ test('a regression must be revised before approval', async ({ page }) => {
   await press('Approve rule');
   await expect(page.locator('[data-outcome]')).toContainText('approved');
   await press('Start over');
-  await expect(page.locator('skill-replay')).toContainText('Fix the deadline');
+  await expect(demo.locator('.phase:visible')).toContainText('Open owner alert');
+  await expect(demo.getByRole('button',{name:'Laptops'})).toHaveAttribute('aria-pressed','true');
 });
 test('keyboard navigation on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 812 });
@@ -57,6 +70,9 @@ test('portfolio topics, theme continuity and local-only search', async ({ page }
   for (const [query, phrase] of [
     ['How does he use AI today to build Roblox games?', 'Oddblock'],
     ['What is the Depth Method?', 'depth map'],
+    ['What did he build for Glass?', 'Langfuse'],
+    ['Why did Dojo need a maintenance loop?', 'GitHub'],
+    ['What is the self-improving skill loop?', 'prototype'],
     ['How does outlining help?', 'silhouette'],
     ['What is an exploded diagram?', 'parts'],
     ['Does he use Luau at Oddblock?', 'Luau'],
@@ -75,7 +91,7 @@ test('motion preference and interactive work on a phone', async ({ page }) => {
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await page.locator('.jump a[href="#ramp"]').click();
-  for (const name of ['Fix the deadline', 'Test on 3 notes', 'Approve rule', 'Start over']) {
+  for (const name of ['Open owner alert','Review suggested fix', 'Test on 3 notes', 'Approve rule', 'Start over']) {
     await page.getByRole('button', { name, exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }

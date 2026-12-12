@@ -153,3 +153,5 @@ A broad rule drops a real Friday deadline. Only a rule that passes all three fic
 Each radio study accepts keyboard and touch input. Three local clips have independent controls. Only one may play at a time. Show a text alternative for each lesson.
 
 Display a dated snapshot with TikTok’s displayed precision. Keep earlier examples separate from the ranked videos and their metrics.
+
+Use fictional examples in the interactive review. A repeat on one laptop and a broader recurring failure should rank differently by total failures and distinct laptops. The owner receives a suggested change, replays examples and makes the decision.

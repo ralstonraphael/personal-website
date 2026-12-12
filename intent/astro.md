@@ -13,3 +13,7 @@ Show outlining and exploded diagrams alongside the Depth Method. Give visitors a
 ## Popular TikTok tutorials
 
 Rank educational videos by public views. Each selected post should show its own views, saves, shares and likes and link to TikTok.
+
+## Ramp maintenance loop
+
+Explain the telemetry pipeline for Glass and the separate prototype for Dojo skill owners. Show why a pattern across laptops deserves attention even when another issue has more total failures.

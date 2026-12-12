@@ -150,3 +150,5 @@ Test the new review flow, saved motion preference and 3D controls first. Integra
 Test the three studies and clip gallery, integrate the original radio and tutorial excerpts, then check narrow layouts, accessible names, and playback offline.
 
 Verify posts against the Popular grid and creator analytics, test the post IDs and metrics, then review the video gallery online and offline.
+
+Verify the product link and scope. Update the Ramp showcase, experience, printable résumé and local answers. Check privacy, keyboard use, narrow layouts, and failed versus approved changes.
