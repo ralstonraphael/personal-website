@@ -165,3 +165,5 @@ Use the existing JavaScript evaluation runner with Ollama on loopback to compare
 Use the existing animation lifecycle. A native dot cursor on fine pointers preserves immediate tracking. Keep link and button affordances, stop the breeze when motion is paused or reduced and suspend rendering offscreen.
 
 Keep the phone artwork at 1122 by 1402 proportions and the wide artwork at 1672 by 941. Apply the same geometry to the water and sky effects.
+
+The Glass telemetry and success metrics project has shipped status. The Dojo review workflow retains prototype status. Simulated sessions illustrate the distinction between tool completion and a useful outcome. Keep the submitted portfolio-final tag unchanged.

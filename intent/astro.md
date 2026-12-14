@@ -23,3 +23,7 @@ Explain the telemetry pipeline for Glass and the separate prototype for Dojo ski
 Keep the seated developer facing the bay in all four illustrations. Publish the reviewed Astro site at the existing GitHub Pages URL with browser-based answers and no public provider spend. Compare two local language models on the same adversarial questions before submitting.
 
 Give the bay a continuous breeze. On desktop the cursor should become a small dot with visible wind parting around it.
+
+## Glass production story
+
+Lead the Ramp case study with the company-wide rollout of agent tracing and session quality measurement in Glass. Show why task outcomes matter alongside tool events. Present Self-Improving Skills as a prototype using those signals.
