@@ -96,7 +96,7 @@ export function matchProfile(question, slice) {
     return decline();
   if (mail && /\b(contact|email|e mail|reach|in touch)\b/.test(q))
     return result('Email Ralston at ' + mail + '.', ['identity']);
-  if (identity?.education && /\b(trinity|school|college|degree|study|education|major)\b/.test(q))
+  if (identity?.education && /\b(trinity|school|college|degree|study|studying|studies|education|major|majoring)\b/.test(q))
     return result(identity.education, ['identity']);
   if (learningGoals.length && /\b(learning|learning goals|working toward)\b/.test(q))
     return result('His learning goals include ' + learningGoals.join(' '), ['learningGoals']);
