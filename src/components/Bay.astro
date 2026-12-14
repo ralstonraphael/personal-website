@@ -145,7 +145,122 @@
     let sea = new Path2D();
     let safeY = 0;
 
+    const wind = hero.querySelector<HTMLCanvasElement>('canvas.wind')!;
+    const air = wind.getContext('2d')!;
+    let width = 0,
+      height = 0;
+    let mx = 0,
+      my = 0,
+      x = 0,
+      y = 0,
+      over = false,
+      force = 0;
+    const leave = () => {
+      over = false;
+    };
+    hero.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!running || e.pointerType !== 'mouse' || !e.isPrimary) return;
+        const rect = hero.getBoundingClientRect();
+        mx = e.clientX - rect.left;
+        my = e.clientY - rect.top;
+        if (!over) {
+          x = mx;
+          y = my;
+        }
+        over = true;
+      },
+      { passive: true },
+    );
+    hero.addEventListener('pointerleave', leave);
+    window.addEventListener('blur', leave);
+    window.addEventListener('scroll', leave, { passive: true });
+
+    // Air travels east at rest. The lagging position gives moving air a
+    // relative direction and speed, even when mouse events arrive in bursts.
+    let angle = 0,
+      rush = 0,
+      distance = 0;
+    function breeze(t: number, dt: number) {
+      air.clearRect(0, 0, width, height);
+      const blend = 1 - Math.exp(-dt * 12);
+      x += (mx - x) * blend;
+      y += (my - y) * blend;
+      force += (Number(over) - force) * blend;
+      const dx = x - mx + 15,
+        dy = y - my;
+      const delta = Math.atan2(dy, dx) - angle;
+      angle += Math.atan2(Math.sin(delta), Math.cos(delta)) * blend;
+      rush += (clamp(Math.hypot(mx - x, my - y) / 85) - rush) * blend;
+      distance += dt * (105 + 360 * rush);
+      const color = night ? '#b4e7ff' : '#fffef4';
+      air.lineCap = 'round';
+      // Drifting seeds in the daylight, fireflies in the dark. Their paths
+      // bend around the pointer and settle back into the prevailing current.
+      for (let i = 0; i < (small.matches ? 18 : 40); i++) {
+        const u = (i * 0.618 + t * (0.014 + (i % 7) * 0.003)) % 1;
+        const px = u * (width + 100) - 50;
+        const py = height * (0.1 + 0.86 * ((i * 0.371) % 1)) + 17 * Math.sin(t * 0.9 + i + u * 8);
+        const ax = px - mx,
+          ay = py - my;
+        const push = force * Math.exp(-(ax * ax + ay * ay) / 17000);
+        const fade = clamp(Math.abs(u - 0.5) * 5 + py / height - 1);
+        const light = (0.35 + 0.55 * fade) * (0.75 + 0.25 * Math.sin(t * 2 + i));
+        air.fillStyle = night ? '#ffe794' : i % 3 ? '#ffffff' : '#ffd260';
+        air.globalAlpha = light;
+        air.beginPath();
+        air.ellipse(
+          px + (ax - ay) * push,
+          py + (ay + ax) * push,
+          1.4 + (i % 3) * 0.8,
+          0.95,
+          Math.cos(t * 2 + i),
+          0,
+          tau,
+        );
+        air.fill();
+      }
+      if (force < 0.01) return;
+      air.save();
+      air.translate(mx + (x - mx) * 0.18, my + (y - my) * 0.18);
+      air.rotate(angle);
+      // Each tapered streak splits above or below the dot before rejoining
+      // the flow. A longer wake becomes visible on a faster sweep.
+      for (let i = 0; i < 12; i++) {
+        const side = i % 2 ? 1 : -1;
+        const lane = 2 + (i % 6) * 5;
+        const phase = ((distance * (1 + (i % 3) * 0.1)) / 320 + i * 0.413) % 1;
+        const head = -118 + phase * 300;
+        const length = 36 + (i % 4) * 13 + rush * 98;
+        const tail = head - length;
+        const tint = night && i % 4 === 0 ? '#ffde91' : color;
+        const wash = air.createLinearGradient(tail, 0, head, 0);
+        wash.addColorStop(0, tint + '00');
+        wash.addColorStop(0.76, tint);
+        wash.addColorStop(1, tint + '00');
+        air.strokeStyle = wash;
+        air.lineWidth = 1.05 + (i % 3) * 0.35;
+        air.globalAlpha = force * (0.54 + 0.44 * rush) * Math.sin(Math.PI * phase);
+        air.beginPath();
+        for (let j = 0; j <= 26; j++) {
+          const s = tail + (length * j) / 26;
+          const arc = (18 + rush * 12 - lane * 0.3) * Math.exp((-s * s) / 1350);
+          const wave = (4 + rush * 6) * Math.sin(s * 0.032 - 2 * t + i) * (1 - Math.exp((-s * s) / 2400));
+          air.lineTo(s, side * (lane + arc + wave));
+        }
+        air.stroke();
+      }
+      air.restore();
+    }
+
     function resize() {
+      width = hero.clientWidth;
+      height = hero.clientHeight;
+      const ratio = Math.min(devicePixelRatio, 1.5, 2100 / width);
+      wind.width = Math.round(width * ratio);
+      wind.height = Math.round(height * ratio);
+      air.setTransform(ratio, 0, 0, ratio, 0, 0);
       scene = small.matches ? artwork.phone : artwork.wide;
       const rect = canvas.getBoundingClientRect();
       // Keep block sizes close to the hand-drawn pixels. Cap work on large displays.
@@ -309,8 +424,10 @@
 
     function draw(now: number) {
       frame = requestAnimationFrame(draw);
-      if (previous && now - previous < 1000 / 30 - 1) return;
-      if (previous) clock += Math.min((now - previous) / 1000, 0.1);
+      if (previous && now - previous < 1000 / 60 - 1) return;
+      const dt = previous ? Math.min((now - previous) / 1000, 0.08) : 0;
+      clock += dt;
+      breeze(clock, dt);
       previous = now;
       ctx.clearRect(0, 0, w, h);
       if (night) nightSky(clock - dusk);
@@ -331,13 +448,18 @@
         frame = requestAnimationFrame(draw);
       } else {
         cancelAnimationFrame(frame);
+        over = false;
+        force = rush = 0;
+        air.clearRect(0, 0, width, height);
         drops.length = 0;
         ctx.clearRect(0, 0, w, h);
       }
     }
 
     resize();
-    new ResizeObserver(resize).observe(canvas);
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    observer.observe(hero);
     if (intro) new ResizeObserver(resize).observe(intro);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

@@ -209,27 +209,28 @@ test('most-viewed tutorials show each original post and its own TikTok metrics',
   }
 });
 
-test('the bay breeze follows the mouse and respects pause and reduced motion', async ({page})=>{
+test('the bay breeze follows the mouse and respects pause and reduced motion', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('#home');
   const wind = page.locator('canvas.wind');
   await expect(hero).toHaveCSS('cursor', /url/);
-  await expect(page.locator('#theme')).toHaveCSS('cursor','pointer');
-  await page.mouse.move(240,220);
-  await page.mouse.move(330,240,{steps:12});
-  const activePixels = () => wind.evaluate(c => {
-    const rect = c.getBoundingClientRect();
-    const x = (330 - rect.left) * c.width / rect.width;
-    const y = (240 - rect.top) * c.height / rect.height;
-    const pixels = c.getContext('2d').getImageData(x-65,y-65,130,130).data;
-    return pixels.filter((v,i)=>i%4===3 && v>65).length;
-  });
+  await expect(page.locator('#theme')).toHaveCSS('cursor', 'pointer');
+  await page.mouse.move(240, 220);
+  await page.mouse.move(330, 240, { steps: 12 });
+  const activePixels = () =>
+    wind.evaluate((c) => {
+      const rect = c.getBoundingClientRect();
+      const x = ((330 - rect.left) * c.width) / rect.width;
+      const y = ((240 - rect.top) * c.height) / rect.height;
+      const pixels = c.getContext('2d').getImageData(x - 65, y - 65, 130, 130).data;
+      return pixels.filter((v, i) => i % 4 === 3 && v > 65).length;
+    });
   await expect.poll(activePixels).toBeGreaterThan(10);
   await page.locator('#motion').click();
   await expect.poll(activePixels).toBe(0);
-  await expect(hero).toHaveCSS('cursor','auto');
+  await expect(hero).toHaveCSS('cursor', 'auto');
   await page.locator('#motion').click();
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(hero).toHaveCSS('cursor','auto');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(hero).toHaveCSS('cursor', 'auto');
   await expect.poll(activePixels).toBe(0);
 });

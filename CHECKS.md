@@ -29,3 +29,5 @@ The owner selected GitHub Pages with the browser chatbot. The hosted API, spoken
 - Profile validation passed, 127 Node tests passed and Chromium passed 40 checks. The billed voice integration check was skipped.
 - The [browser baseline](eval/local-baseline.md) passed 19 of 19 automated rules. The [local models](eval/comparison.md) passed 5 of 19 for Llama and 11 of 19 for Qwen. For example, Qwen missed a required refusal on unsupported player feedback. The browser matcher declines that question. No external inference charges were incurred.
 - The test build uses the root path. A separate Pages build sets PORTFOLIO_BASE to /personal-website and includes .nojekyll. The generated stylesheet, scripts, fonts and social preview reference that prefix.
+
+The final motion check brought the Chromium count to 41 passing, plus the skipped paid voice test. It checks pointer response, cursor states, pause and reduced motion. GitHub's npm 11.19.1 found missing optional emnapi entries on the first CI run. Regenerating the lockfile with that npm version restored a clean installation dry run.
