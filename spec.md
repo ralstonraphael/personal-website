@@ -163,3 +163,5 @@ The owner selected the browser-based chatbot and GitHub Pages. JavaScript can re
 Use the existing JavaScript evaluation runner with Ollama on loopback to compare Llama 3.2 (3B) with Qwen 3.5 (9B). The smaller model reduces memory use, while the larger candidate can be tested for better instruction following. Both are installed and run locally. Compare the same approved context, grounding prompt, response schema, guards and 19 questions. No tools, hosted model calls or audio. This measures two local candidates, separate from the browser matcher. Record failed cases as well as totals.
 
 Use the existing animation lifecycle. A native dot cursor on fine pointers preserves immediate tracking. Keep link and button affordances, stop the breeze when motion is paused or reduced and suspend rendering offscreen.
+
+Keep the phone artwork at 1122 by 1402 proportions and the wide artwork at 1672 by 941. Apply the same geometry to the water and sky effects.
