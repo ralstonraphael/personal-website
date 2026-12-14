@@ -160,3 +160,5 @@ Verify the product link and scope. Update the Ramp showcase, experience, printab
 3. Review the PR, publish only the built site from a Pages branch, verify the URL and source tag, then submit the three requested fields in Moodle.
 
 Before the final build, test the pointer response, draw the breeze with the bay scene and check both themes and motion settings again.
+
+Publish the Glass scope clarification as a follow-up to the submitted version. Test the production and prototype answers, preview two simulated sessions, then replay the existing owner review and verify the live site.

@@ -7,7 +7,8 @@ const notes = [
   { task: 'Share the budget by Friday', due: 'Friday' },
 ];
 const stages = [
-  'Glass telemetry',
+  'Session quality',
+  'Skills prototype',
   'Dojo owner alert',
   'Suggested edit',
   'Replay results',
@@ -43,40 +44,41 @@ const patterns = [
   </div>
   <div class="project-copy">
     <div class="byline">
-      <img src="./assets/logos/ramp-wordmark.svg" width="89" alt="Ramp" /> Working prototype
+      <img src="./assets/logos/ramp-wordmark.svg" width="89" alt="Ramp" /> <span>In production</span>
     </div>
     <h3 id="ramp-title">
-      Self-Improving <em>Skills</em>
+      Glass <em>Telemetry</em>
     </h3>
-    <p>Everyone was building AI skills. Who would maintain them?</p>
+    <p>How can you tell if an AI agent actually helped someone?</p>
     <p>
-      Dojo is Ramp’s library of shared skills. Fixing one meant opening a GitHub pull request. It was
-      often easier to make another copy.
-    </p>
-    <p>
-      With help from an engineer, I built the Langfuse telemetry pipeline for agents in{' '}
+      An engineer and I built the Langfuse telemetry pipeline and session success metrics for{' '}
       <a href="https://ramp.com/glass">
         Glass
         <Icon name="out" size={14} />
       </a>
-      , Ramp’s AI workspace. Our prototype grouped failures by skill. When the same issue surfaced across
-      laptops, it sent the owner a suggested fix.
+      , Ramp’s internal AI workspace. We put both into production company-wide, covering{' '}
+      <strong>1,200 laptops</strong>.
+    </p>
+    <p>
+      A tool could report success even when someone had to redo the work. We paired agent traces with user
+      feedback to find those sessions and prioritize fixes in Glass.
     </p>
     <details>
       <summary>
-        My role and what I learned <Icon name="plus" size={16} />
+        Self-Improving Skills · Prototype <Icon name="plus" size={16} />
       </summary>
       <p>
-        I designed the review flow and built the frontend. My engineering partner built the backend. Ramp
-        released Glass in early access. Our skill maintenance loop remained a working prototype.
+        One idea we tested was using those traces to maintain Dojo, Ramp’s library of shared skills.
+        People often made a copy because fixing a skill meant opening a GitHub pull request.
       </p>
       <p>
-        People quietly fixed mistakes the skill owner never saw. Showing the owner how widely a mistake
-        recurred gave them a reason to update the shared skill.
+        Our prototype flagged failures across laptops and sent the owner a suggested fix to test and
+        approve. I designed the workflow and built the frontend. My engineering partner built the backend.
+        This feature stayed a prototype.
       </p>
     </details>
   </div>
-  <skill-replay role="region" aria-label="Try the review workflow with fictional meeting notes">
+  <skill-replay role="region" aria-label="Compare simulated Glass sessions and try the skills prototype">
     <div class="replay-shell" data-stages={JSON.stringify(stages)}>
       <div class="replay-top">
         <span>
@@ -90,6 +92,43 @@ const patterns = [
         ))}
       </div>
       <section class="phase">
+        <h4 tabindex="-1">Did the user finish the task?</h4>
+        <p>Compare two simulated sessions in Glass.</p>
+        <div class="session">
+          <div class="sort" role="group" aria-label="Choose a session">
+            <button data-session="0" aria-pressed="true">
+              Session A
+            </button>
+            <button data-session="1" aria-pressed="false">
+              Session B
+            </button>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            {['Accepted', 'Corrected'].map((outcome, i) => (
+              <div data-trace hidden={i === 1}>
+                <div class="trace-row">
+                  Read meeting notes <b>Success</b>
+                </div>
+                <div class="trace-row">
+                  Create tasks <b>Success</b>
+                </div>
+                <div class="trace-row">
+                  User feedback <b class:list={{ bad: i === 1 }}>{outcome}</b>
+                </div>
+                <p>
+                  {i === 0
+                    ? 'The user accepted every task. Compare Session B to see what the tool logs missed.'
+                    : 'The user removed a made-up deadline. Did other people run into the same problem?'}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <button data-step="1">
+          Explore the skills prototype <Icon name="arrow" />
+        </button>
+      </section>
+      <section class="phase" hidden>
         <h4 tabindex="-1">Which mistake is widespread?</h4>
         <p>Meeting notes skill · Simulated Langfuse data</p>
         <div class="ranker">
@@ -125,9 +164,14 @@ const patterns = [
             Invented deadlines affected 12 laptops. All 25 nickname errors came from just one.
           </p>
         </div>
-        <button data-step="1">
-          Open owner alert <Icon name="arrow" />
-        </button>
+        <div class="pair">
+          <button data-step="0" aria-label="Back to session quality">
+            <Icon name="back" />
+          </button>
+          <button data-step="2">
+            Open owner alert <Icon name="arrow" />
+          </button>
+        </div>
       </section>
       <section class="phase" hidden>
         <h4 tabindex="-1">Your skill invented deadlines.</h4>
@@ -159,10 +203,10 @@ const patterns = [
           </div>
         </div>
         <div class="pair">
-          <button data-step="0" aria-label="Back to telemetry">
+          <button data-step="1" aria-label="Back to telemetry">
             <Icon name="back" />
           </button>
-          <button data-step="2">
+          <button data-step="3">
             Review suggested fix <Icon name="arrow" />
           </button>
         </div>
@@ -183,10 +227,10 @@ const patterns = [
           </label>
         </div>
         <div class="pair">
-          <button data-step="1" aria-label="Back to meeting note">
+          <button data-step="2" aria-label="Back to meeting note">
             <Icon name="back" />
           </button>
-          <button data-step="3">
+          <button data-step="4">
             Test on 3 notes <Icon name="play" size={15} />
           </button>
         </div>
@@ -209,8 +253,8 @@ const patterns = [
           ))}
         </div>
         <div class="pair">
-          <button data-step="2">Change rule</button>
-          <button data-step="4">
+          <button data-step="3">Change rule</button>
+          <button data-step="5">
             Approve rule <Icon name="check" />
           </button>
         </div>
@@ -245,7 +289,7 @@ const patterns = [
 <script>
   const replay = document.querySelector('skill-replay')!;
   const steps = Array.from(replay.querySelectorAll<HTMLElement>('.phase'));
-  const approve = replay.querySelector<HTMLButtonElement>('[data-step="4"]')!;
+  const approve = replay.querySelector<HTMLButtonElement>('[data-step="5"]')!;
   const explicit = replay.querySelector<HTMLInputElement>('[value="explicit"]')!;
   const stages: string[] = JSON.parse(
     replay.querySelector<HTMLElement>('[data-stages]')!.dataset.stages!,
@@ -282,6 +326,14 @@ const patterns = [
         : 'Invented deadlines affected 12 laptops. All 25 nickname errors came from just one.';
   }
   controls.forEach((button) => button.addEventListener('click', () => rank(button.dataset.sort!)));
+  const sessions = replay.querySelectorAll<HTMLButtonElement>('[data-session]');
+  function selectSession(selected: number) {
+    sessions.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selected)));
+    replay
+      .querySelectorAll<HTMLElement>('[data-trace]')
+      .forEach((trace, i) => (trace.hidden = i !== selected));
+  }
+  sessions.forEach((button, i) => button.addEventListener('click', () => selectSession(i)));
   const evaluateRule = () => {
     const cases = Array.from(replay.querySelectorAll<HTMLElement>('.case'));
     let score = 0;
@@ -310,12 +362,13 @@ const patterns = [
     const button = (event.target as Element).closest<HTMLButtonElement>('[data-step]');
     if (!button) return;
     const next = Number(button.dataset.step);
-    if (next === 4 && approve.hidden) return;
+    if (next === 5 && approve.hidden) return;
     if (next === 0) {
+      selectSession(0);
       explicit.checked = true;
       rank('laptops');
     }
-    if (next === 3) evaluateRule();
+    if (next === 4) evaluateRule();
     steps.forEach((el, i) => (el.hidden = i !== next));
     replay
       .querySelectorAll('.segments i')

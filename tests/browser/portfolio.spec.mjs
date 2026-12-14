@@ -26,6 +26,13 @@ test('a regression must be revised before approval', async ({ page }) => {
   await expect(page.locator('#ramp a[href="https://ramp.com/glass"]')).toContainText('Glass');
   await expect(page.locator('#ramp')).toContainText('Langfuse');
   await expect(page.locator('#ramp')).toContainText('Dojo');
+  await expect(page.locator('#ramp-title')).toContainText('Telemetry');
+  await expect(page.locator('#ramp .byline')).toContainText('In production');
+  await expect(page.locator('#ramp .project-copy')).toContainText('1,200 laptops');
+  await expect(demo.locator('[data-trace]:visible')).toContainText('Accepted');
+  await press('Session B');
+  await expect(demo.locator('[data-trace]:visible')).toContainText('Corrected');
+  await press('Explore the skills prototype');
   await expect(demo.locator('.pattern').first()).toContainText('Invented deadline');
   await press('Failures');
   await expect(demo.locator('.pattern').first()).toContainText('Misspelled nickname');
@@ -46,7 +53,8 @@ test('a regression must be revised before approval', async ({ page }) => {
   await press('Approve rule');
   await expect(page.locator('[data-outcome]')).toContainText('approved');
   await press('Start over');
-  await expect(demo.locator('.phase:visible')).toContainText('Open owner alert');
+  await expect(demo.locator('[data-trace]:visible')).toContainText('Accepted');
+  await press('Explore the skills prototype');
   await expect(demo.getByRole('button', { name: 'Laptops' })).toHaveAttribute('aria-pressed', 'true');
 });
 test('keyboard navigation on a phone', async ({ page }) => {
@@ -94,6 +102,7 @@ test('motion preference and interactive work on a phone', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await page.locator('.jump a[href="#ramp"]').click();
   for (const name of [
+    'Explore the skills prototype',
     'Open owner alert',
     'Review suggested fix',
     'Test on 3 notes',
@@ -253,5 +262,21 @@ test('both bay scenes and their water effects preserve the artwork aspect ratio'
       expect(box.width / box.height).toBeCloseTo(ratio, 3);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test('the Ramp case study and browser answers distinguish the two outcomes', async ({ page }) => {
+  await page.goto('/#ramp');
+  await expect(page.locator('#ramp .project-copy')).toContainText(/success metrics.*production/i);
+  await page.goto('/ask/');
+  for (const question of [
+    'What did he build at Ramp?',
+    'Did the Glass telemetry ship?',
+    'Did Self-Improving Skills ship?',
+  ]) {
+    await page.locator('#question').fill(question);
+    await page.locator('#ask-btn').click();
+    await expect(page.locator('#answer')).toContainText(/success metrics.*production/i);
+    await expect(page.locator('#answer')).toContainText(/prototype/i);
   }
 });

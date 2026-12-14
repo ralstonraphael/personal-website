@@ -33,7 +33,7 @@
       "title": "AI Product Operations Intern",
       "dates": "2026-05 to 2026-10",
       "location": "New York",
-      "scope": "Built the Langfuse telemetry pipeline for Glass, Ramp’s AI workspace, with an engineer. Prototyped a review tool for Dojo skill owners.",
+      "scope": "Built the Langfuse telemetry pipeline and session success metrics for Glass with an engineer. Both went into production across Ramp, helping the team identify where users needed to redo work.",
       "source": "https://ralstonraphael.github.io/personal-website/",
       "ownerReview": "approved",
       "metrics": [
@@ -249,6 +249,28 @@
       "whatILearned": "The model read $9.99 as $6.99 but got the total right; only the arithmetic check in plain code caught it. Let the model read and let code decide."
     },
     {
+      "id": "glass-telemetry",
+      "name": "Glass telemetry at Ramp",
+      "status": "shipped",
+      "year": 2026,
+      "ownerReview": "approved",
+      "stack": [
+        "Langfuse",
+        "Agent tracing",
+        "Session quality measurement"
+      ],
+      "evidence": [
+        "https://ramp.com/glass",
+        "https://ralstonraphael.github.io/personal-website/#ramp"
+      ],
+      "evidenceNote": "Ramp’s page describes Glass. Ralston confirmed the production deployment and his role.",
+      "whatIsThis": "Ralston and an engineer built the Langfuse telemetry pipeline and session success metrics for Glass, Ramp’s internal AI workspace. Both went into production across Ramp, covering 1,200 laptops. Agent traces and user feedback helped the team see where users finished tasks, got stuck or had to redo work.",
+      "whyThisChoice": "A tool can return successfully even when the user has to correct the result. Looking at the whole session helped the team decide which problems to investigate without collecting raw conversations.",
+      "whatBreaks": "A retry can mean the agent recovered. A completed tool call can still produce an unusable result. Session signals need to be checked against user feedback.",
+      "whatILearned": "A useful metric helps the team decide what to change. Repeated failures that users could not recover from gave the team a better starting point than a count of every error.",
+      "role": "One use of that data, Self-Improving Skills, remained a prototype. Ralston designed the review flow and built the frontend for Dojo skill owners."
+    },
+    {
       "id": "ramp-skill-loop",
       "name": "Self-Improving Skills at Ramp",
       "status": "prototype",
@@ -265,11 +287,11 @@
         "https://ralstonraphael.github.io/personal-website/"
       ],
       "evidenceNote": "Ramp’s public page describes Glass. Ralston’s account covers his telemetry work and the separate review prototype.",
-      "whatIsThis": "Dojo is Ramp’s library of shared AI skills. The prototype grouped Glass agent failures by skill across laptops and alerted owners to recurring problems. Owners could test a suggested edit on past examples and approve it without a GitHub pull request. The loop did not reach production.",
+      "whatIsThis": "Self-Improving Skills remained a prototype. It grouped failures across laptops and suggested fixes to the owners of shared skills in Dojo. Owners could replay past examples before approving a change.",
       "whyThisChoice": "Updating a Dojo skill meant opening a GitHub pull request. People often made a copy or quietly corrected the output instead. Sending the owner a tested suggestion made it easier to maintain one shared skill.",
       "whatBreaks": "An edit can pass every saved example and still fail on a case nobody logged.",
       "whatILearned": "A skill owner might never see an error that other people quietly correct. Counting affected laptops helps distinguish a widespread problem from one person hitting the same issue repeatedly.",
-      "role": "Ralston built the Langfuse telemetry pipeline for Glass, Ramp’s AI workspace, with help from an engineer. He designed the review workflow and built its frontend. His engineering partner built the prototype backend."
+      "role": "Ralston designed the review flow and built its frontend. His engineering partner built the prototype backend. The underlying Glass telemetry pipeline and session success metrics went into production company-wide."
     },
     {
       "id": "field-sms-agent",
@@ -419,8 +441,9 @@
     },
     {
       "name": "Agent observability (Langfuse)",
-      "status": "used_in_prototype",
+      "status": "used_in_shipped_work",
       "projects": [
+        "glass-telemetry",
         "ramp-skill-loop"
       ]
     }
