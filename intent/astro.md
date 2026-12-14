@@ -21,3 +21,5 @@ Explain the telemetry pipeline for Glass and the separate prototype for Dojo ski
 ## December 14 release
 
 Keep the seated developer facing the bay in all four illustrations. Publish the reviewed Astro site at the existing GitHub Pages URL with browser-based answers and no public provider spend. Compare two local language models on the same adversarial questions before submitting.
+
+Give the bay a continuous breeze. On desktop the cursor should become a small dot with visible wind parting around it.

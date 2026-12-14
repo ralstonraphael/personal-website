@@ -158,3 +158,5 @@ Verify the product link and scope. Update the Ramp showcase, experience, printab
 1. Check the four rear-view illustrations and browser disclosure. Exercise one grounded answer and one refusal on Pages.
 2. Run the existing adversarial cases against both local models and the browser matcher. Report scope and failures.
 3. Review the PR, publish only the built site from a Pages branch, verify the URL and source tag, then submit the three requested fields in Moodle.
+
+Before the final build, test the pointer response, draw the breeze with the bay scene and check both themes and motion settings again.
