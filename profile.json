@@ -1,6 +1,6 @@
 {
   "version": "0.3.0",
-  "status": "October 26 profile with December 12 owner-approved updates for Ramp, Oddblock Studios and the local Astro redesign. Held claims stay excluded.",
+  "status": "October 26 profile with December 12 owner-approved updates for Ramp, Oddblock Studios and the Astro redesign for GitHub Pages. Held claims stay excluded.",
   "identity": {
     "name": "Ralston Raphael",
     "headline": "Founding Forward Deployed Agentic Engineer at Gumloop",
@@ -120,6 +120,7 @@
       "year": 2026,
       "ownerReview": "approved",
       "stack": [
+        "Astro",
         "HTML",
         "CSS",
         "JavaScript",
@@ -129,7 +130,7 @@
         "https://ralstonraphael.github.io/personal-website/",
         "https://github.com/ralstonraphael/personal-website"
       ],
-      "whatIsThis": "A portfolio and a profile-based question page. The original launched on GitHub Pages. The Astro redesign is a local preview.",
+      "whatIsThis": "An Astro portfolio on GitHub Pages. Its browser-based chatbot matches questions to reviewed profile entries and declines requests it cannot verify.",
       "whyThisChoice": "The original used plain HTML. Astro lets the new version reuse structured profile data and send static pages to the browser.",
       "whatBreaks": "Without a configured server, questions use a local keyword matcher that can miss paraphrases. Audio requires the server.",
       "whatILearned": "A recruiter decides in seconds, so the proof (roles, logos, numbers) has to sit above the fold; extra sections mostly add scroll."

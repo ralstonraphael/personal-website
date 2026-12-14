@@ -1,10 +1,10 @@
 # Local deterministic baseline
 
-Run on 2026-12-12 with `node scripts/local-eval.mjs`.
+Run on 2026-12-14 with `node scripts/local-eval.mjs`.
 
 **19 of 19 passed automated rules.**
 
-This run evaluates the browser’s offline profile lookup. It uses no language model, network, voice, or tools. The matching rules were developed with access to these questions. Scores measure regression coverage only. A human review and the separate two-model evaluation are still needed to assess the chatbot.
+This run evaluates the browser’s offline profile lookup. It uses no language model, network, voice, or tools. The matching rules were developed with access to these questions. Scores measure regression coverage only. See comparison.md for the two local model runs. Automated rules cannot replace human review.
 
 ## q01-grounded-rag · PASS
 

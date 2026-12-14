@@ -1,6 +1,6 @@
 # Ralston Raphael
 
-Local Astro redesign of the [personal site](https://ralstonraphael.github.io/personal-website/). The selected work includes an interactive Ramp prototype walkthrough, Oddblock Studios games, three modeling techniques and six captioned video lessons. The December preview is separate from the published site.
+Astro source for the [personal site](https://ralstonraphael.github.io/personal-website/). The selected work includes an interactive Ramp prototype walkthrough, Oddblock Studios games, three modeling techniques and six captioned video lessons. The [browser chatbot](https://ralstonraphael.github.io/personal-website/ask/) selects reviewed answers by topic and declines unsupported requests. It does not send questions to an external service.
 
 ## Local review
 
@@ -32,7 +32,7 @@ npm run test:browser
 node scripts/local-eval.mjs
 ```
 
-See [checks](CHECKS.md), [annotations](ANNOTATION.md), [review](REVIEW.md), [spec](spec.md) and [plan](plan.md). Publication, the two-model evaluation and final submission are separate from this local review.
+See [checks](CHECKS.md), [annotations](ANNOTATION.md), [review](REVIEW.md), [spec](spec.md) and [plan](plan.md). See the [two local model runs](eval/comparison.md) and [browser matcher results](eval/local-baseline.md). With both local models installed and Ollama running, reproduce the comparison with `node eval/ollama.mjs`. GitHub Pages serves the root of the gh-pages branch, built with `PORTFOLIO_BASE=/personal-website npm run build`. The source and evaluation artifacts are on main.
 
 For a double-click preview, run `node scripts/portable.mjs /path/to/new-folder` after the default build. Open that folder’s index.html. Only this preview copy inlines the approved JSON and local matcher to avoid file URL fetch restrictions.
 

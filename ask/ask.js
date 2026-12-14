@@ -131,7 +131,7 @@ box.addEventListener('keydown', (e) => {
 box.addEventListener('input', () => { count.textContent = `${box.value.length} / ${box.maxLength}`; });
 
 if (!api) {
-  document.querySelector('.ask-note').textContent = 'Local profile search · Find answers in Ralston’s profile by topic. This preview works without an AI model.';
+  document.querySelector('.ask-note').textContent = 'This chatbot matches questions to Ralston’s reviewed profile in this browser. It can miss a topic or decline a question it can’t verify.';
 } else {
   document.querySelector('.ask-voice').hidden = false;
 }

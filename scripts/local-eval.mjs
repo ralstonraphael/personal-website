@@ -23,7 +23,7 @@ console.log(
   '**' + rows.filter((r) => r.pass).length + ' of ' + rows.length + ' passed automated rules.**\n',
 );
 console.log(
-  'This run evaluates the browser’s offline profile lookup. It uses no language model, network, voice, or tools. The matching rules were developed with access to these questions. Scores measure regression coverage only. A human review and the separate two-model evaluation are still needed to assess the chatbot.\n',
+  'This run evaluates the browser’s offline profile lookup. It uses no language model, network, voice, or tools. The matching rules were developed with access to these questions. Scores measure regression coverage only. See comparison.md for the two local model runs. Automated rules cannot replace human review.\n',
 );
 for (const r of rows) {
   console.log('## ' + r.id + ' · ' + (r.pass ? 'PASS' : 'FAIL') + '\n');

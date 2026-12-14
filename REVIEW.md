@@ -11,3 +11,11 @@ A separate agent reviewed the local changes and reported these issues before rel
 - Experience aliases depended on array position. They now use role IDs. The field SMS link leads to experience. The social image uses the build URL and still needs a live check after deployment.
 
 This is a local review record. No remote PR, owner release decision or public launch is recorded here.
+
+## December 14 release review
+
+The owner requested a rear-view illustration and authorized publication, the browser chatbot and submission. A separate reviewer inspected the source changes against main.
+
+- High deployment risk. The test build targets the root. Rebuilt with the project prefix for Pages and verified the generated CSS, JavaScript, font paths and social image.
+- Medium content issue. The chatbot described the redesign as a local preview. Changed the website profile entry to reflect Astro and the Pages deployment.
+- The approved slice matched the public profile. The review found no private paths, provider credentials or held-claim markers in the generated profile and homepage. The hosted and spoken routes are outside this deployment.

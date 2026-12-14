@@ -21,3 +21,11 @@ The local preview uses deterministic topic matching. The model endpoint and voic
 - The first accessibility scan found the monogram and sound toggle had accessible names that omitted the visible text. The controls now include the visible text.
 - A keyword match can still give a related answer to a different question. It has seen the evaluation set. A passing score does not measure model quality.
 - A rerun of the hosted comparison, human review of individual answers, testing on physical devices and live deployment checks are outstanding. Do not use this file as evidence of a hosted model run.
+
+## December 14 release candidate
+
+The owner selected GitHub Pages with the browser chatbot. The hosted API, spoken interface and provider billing are disabled. The browser can only return reviewed passages. It can still select an unrelated topic or reject a paraphrase.
+
+- Profile validation passed, 127 Node tests passed and Chromium passed 40 checks. The billed voice integration check was skipped.
+- The [browser baseline](eval/local-baseline.md) passed 19 of 19 automated rules. The [local models](eval/comparison.md) passed 5 of 19 for Llama and 11 of 19 for Qwen. For example, Qwen missed a required refusal on unsupported player feedback. The browser matcher declines that question. No external inference charges were incurred.
+- The test build uses the root path. A separate Pages build sets PORTFOLIO_BASE to /personal-website and includes .nojekyll. The generated stylesheet, scripts, fonts and social preview reference that prefix.
