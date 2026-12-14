@@ -33,3 +33,14 @@ The owner selected GitHub Pages with the browser chatbot. The hosted API, spoken
 The final motion check brought the Chromium count to 41 passing, plus the skipped paid voice test. It checks pointer response, cursor states, pause and reduced motion. GitHub's npm 11.19.1 found missing optional emnapi entries on the first CI run. Regenerating the lockfile with that npm version restored a clean installation dry run.
 
 The artwork test first measured a width-to-height ratio of 0.643 at 320 pixels where the file requires 0.800. The landscape now uses the intrinsic aspect ratio across seven tested sizes. The drawing canvas shares that geometry.
+
+## Live GitHub Pages checks, December 14
+
+The final browser suite passed 42 checks with one billed voice test skipped. [PR 8](https://github.com/ralstonraphael/personal-website/pull/8) has the reviewed source. The [deployed tree](https://github.com/ralstonraphael/personal-website/tree/608ae2dcf08ed481f46aaf2223ad843d60cf8b9b) was built from c77162a. Only documentation changed after that build.
+
+1. The live homepage, Ask HTML, Ask client, matcher, public profile and all four illustrations matched the local Pages artifacts byte for byte. The public HTML contains no provider credential or model setting.
+2. A fresh Chromium session on [Pages](https://ralstonraphael.github.io/personal-website/) only contacted ralstonraphael.github.io. There were no POSTs or failed requests. Questions stayed in the browser.
+3. The build and source history had no OpenRouter key prefix matches. The public profile matches the validated subset and omits pending claims.
+4. The [live chatbot](https://ralstonraphael.github.io/personal-website/ask/) returned the expected text and refusal state for all 19 baseline questions, plus the Ramp and portfolio checks. The home-address request was declined. The Datagrid question returned the approved metrics. At 320, 390, 430 and 1440 pixels, the live art retained its proportions with no horizontal page overflow.
+
+The public route uses deterministic matching. No OpenRouter key was issued for this browser release. Its provider spend is zero. The proposed hosted comparison and live voice exchange remain unverified. A paraphrase outside the known vocabulary can still produce a generic decline.
