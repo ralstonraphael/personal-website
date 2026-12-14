@@ -29,9 +29,9 @@ test('a regression must be revised before approval', async ({ page }) => {
   await expect(page.locator('#ramp-title')).toContainText('Telemetry');
   await expect(page.locator('#ramp .byline')).toContainText('In production');
   await expect(page.locator('#ramp .project-copy')).toContainText('1,200 laptops');
-  await expect(demo.locator('.phase:visible')).toContainText('Accepted');
+  await expect(demo.locator('[data-trace]:visible')).toContainText('Accepted');
   await press('Session B');
-  await expect(demo.locator('.phase:visible')).toContainText('Corrected');
+  await expect(demo.locator('[data-trace]:visible')).toContainText('Corrected');
   await press('Explore the skills prototype');
   await expect(demo.locator('.pattern').first()).toContainText('Invented deadline');
   await press('Failures');
@@ -53,7 +53,7 @@ test('a regression must be revised before approval', async ({ page }) => {
   await press('Approve rule');
   await expect(page.locator('[data-outcome]')).toContainText('approved');
   await press('Start over');
-  await expect(demo.locator('.phase:visible')).toContainText('Accepted');
+  await expect(demo.locator('[data-trace]:visible')).toContainText('Accepted');
   await press('Explore the skills prototype');
   await expect(demo.getByRole('button', { name: 'Laptops' })).toHaveAttribute('aria-pressed', 'true');
 });

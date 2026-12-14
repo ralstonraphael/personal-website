@@ -21,3 +21,7 @@ The owner requested a rear-view illustration and authorized publication, the bro
 - The approved slice matched the public profile. The review found no private paths, provider credentials or held-claim markers in the generated profile and homepage. The hosted and spoken routes are outside this deployment.
 
 The independent reviewer rechecked the final wind, pause behavior, mobile proportions and test results in PR 8. No release blocker remained for the owner-selected browser version. The public checks are in CHECKS.md.
+
+## Glass production scope follow-up
+
+The owner clarified that the agent tracing pipeline and success metrics went into production company-wide. Self-Improving Skills used those signals in a prototype. The owner authorized this public update while keeping the submitted source tag unchanged. Independent review found no release blocker and identified a test that could match text in the hidden trace. The session checks now assert against the visible trace.
