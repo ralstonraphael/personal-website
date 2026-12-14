@@ -269,7 +269,11 @@ test('the Ramp case study and browser answers distinguish the two outcomes', asy
   await page.goto('/#ramp');
   await expect(page.locator('#ramp .project-copy')).toContainText(/success metrics.*production/i);
   await page.goto('/ask/');
-  for (const question of ['What did he build at Ramp?', 'Did the Glass telemetry ship?', 'Did Self-Improving Skills ship?']) {
+  for (const question of [
+    'What did he build at Ramp?',
+    'Did the Glass telemetry ship?',
+    'Did Self-Improving Skills ship?',
+  ]) {
     await page.locator('#question').fill(question);
     await page.locator('#ask-btn').click();
     await expect(page.locator('#answer')).toContainText(/success metrics.*production/i);
