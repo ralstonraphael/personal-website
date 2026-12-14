@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0",
-  "status": "Reviewed and approved by Ralston Raphael, October 26, 2026. Public-site and public-repo data only; claims he held back stay in pendingClaims and are never used.",
+  "version": "0.3.0",
+  "status": "October 26 profile with December 12 owner-approved updates for Ramp, Oddblock Studios and the Astro redesign for GitHub Pages. Held claims stay excluded.",
   "identity": {
     "name": "Ralston Raphael",
     "headline": "Founding Forward Deployed Agentic Engineer at Gumloop",
@@ -30,10 +30,10 @@
     {
       "id": "ramp",
       "org": "Ramp",
-      "title": "AI Product Operations, Internal AI",
+      "title": "AI Product Operations Intern",
       "dates": "2026-05 to 2026-10",
       "location": "New York",
-      "scope": "Measurement for Glass, Ramp's internal AI platform: agent telemetry, a session-leverage methodology, and a human-in-the-loop skill-improvement system.",
+      "scope": "Built the Langfuse telemetry pipeline for Glass, Ramp’s AI workspace, with an engineer. Prototyped a review tool for Dojo skill owners.",
       "source": "https://ralstonraphael.github.io/personal-website/",
       "ownerReview": "approved",
       "metrics": [
@@ -60,7 +60,7 @@
       "title": "Data Engineering Intern",
       "dates": "2025-06 to 2025-07",
       "location": "Santa Monica",
-      "scope": "Scrapers and a data pipeline over editorial playlists for A&R research.",
+      "scope": "Built scrapers and a data pipeline for A&R research across editorial playlists.",
       "source": "https://ralstonraphael.github.io/personal-website/",
       "ownerReview": "approved",
       "metrics": [
@@ -120,6 +120,7 @@
       "year": 2026,
       "ownerReview": "approved",
       "stack": [
+        "Astro",
         "HTML",
         "CSS",
         "JavaScript",
@@ -129,9 +130,9 @@
         "https://ralstonraphael.github.io/personal-website/",
         "https://github.com/ralstonraphael/personal-website"
       ],
-      "whatIsThis": "A one-page portfolio with a live GitHub contributions heatmap and a résumé that prints from the page itself.",
-      "whyThisChoice": "Plain HTML, CSS and JavaScript on GitHub Pages: one page needs no framework or build step, and it deploys on every push.",
-      "whatBreaks": "If the GitHub contributions API is unreachable, the activity card drops the GitHub view and falls back to a map of the visitor's own visit; the social preview image needs an absolute URL once the site has a domain.",
+      "whatIsThis": "An Astro portfolio on GitHub Pages. Its browser-based chatbot matches questions to reviewed profile entries and declines requests it cannot verify.",
+      "whyThisChoice": "The original used plain HTML. Astro lets the new version reuse structured profile data and send static pages to the browser.",
+      "whatBreaks": "Without a configured server, questions use a local keyword matcher that can miss paraphrases. Audio requires the server.",
       "whatILearned": "A recruiter decides in seconds, so the proof (roles, logos, numbers) has to sit above the fold; extra sections mostly add scroll."
     },
     {
@@ -249,8 +250,8 @@
     },
     {
       "id": "ramp-skill-loop",
-      "name": "Skill-improvement loop (at Ramp)",
-      "status": "shipped",
+      "name": "Self-Improving Skills at Ramp",
+      "status": "prototype",
       "year": 2026,
       "ownerReview": "approved",
       "stack": [
@@ -260,13 +261,15 @@
         "approval gates"
       ],
       "evidence": [
+        "https://ramp.com/glass",
         "https://ralstonraphael.github.io/personal-website/"
       ],
-      "evidenceNote": "Employer work: the only public evidence is his own site. Keep details at the level the site states.",
-      "whatIsThis": "Mines agent failures from Langfuse traces and proposes prompt changes that a person approves before they ship.",
-      "whyThisChoice": "Every proposed prompt change is checked against past failures before a person approves it.",
-      "whatBreaks": "A fix can pass the old failures and still regress cases nobody logged.",
-      "whatILearned": "Most agent failures were the same few patterns repeating; mining traces found them faster than reading complaints."
+      "evidenceNote": "Ramp’s public page describes Glass. Ralston’s account covers his telemetry work and the separate review prototype.",
+      "whatIsThis": "Dojo is Ramp’s library of shared AI skills. The prototype grouped Glass agent failures by skill across laptops and alerted owners to recurring problems. Owners could test a suggested edit on past examples and approve it without a GitHub pull request. The loop did not reach production.",
+      "whyThisChoice": "Updating a Dojo skill meant opening a GitHub pull request. People often made a copy or quietly corrected the output instead. Sending the owner a tested suggestion made it easier to maintain one shared skill.",
+      "whatBreaks": "An edit can pass every saved example and still fail on a case nobody logged.",
+      "whatILearned": "A skill owner might never see an error that other people quietly correct. Counting affected laptops helps distinguish a widespread problem from one person hitting the same issue repeatedly.",
+      "role": "Ralston built the Langfuse telemetry pipeline for Glass, Ramp’s AI workspace, with help from an engineer. He designed the review workflow and built its frontend. His engineering partner built the prototype backend."
     },
     {
       "id": "field-sms-agent",
@@ -293,8 +296,8 @@
     },
     {
       "id": "roblox-game",
-      "name": "Roblox game with his brother",
-      "status": "learning",
+      "name": "Oddblock Studios",
+      "status": "shipped",
       "year": 2026,
       "ownerReview": "approved",
       "stack": [
@@ -304,13 +307,18 @@
         "MCP servers"
       ],
       "evidence": [
-        "https://ralstonraphael.github.io/personal-website/"
+        "https://www.roblox.com/communities/736640409/oddblock-studios",
+        "https://www.roblox.com/games/140186428883604/Spear-The-Fish",
+        "https://www.roblox.com/games/126323447693958/Rob-a-Ragdoll-Boss",
+        "https://www.tiktok.com/@oddblockstudios",
+        "https://github.com/ralstonraphael/oddblock-skills"
       ],
-      "evidenceNote": "In development, not shipped. The chatbot must not describe it as a released game.",
-      "whatIsThis": "A game in development, built in Roblox Studio and Blender with AI agents driving both through their MCP servers.",
+      "evidenceNote": "Two public Roblox games verified December 12. No claims about player feedback.",
+      "whatIsThis": "Ralston works with Ronan on Spear The Fish and Rob a Ragdoll Boss at Oddblock Studios. Both games are public on Roblox. He shares AI game development techniques on TikTok as @oddblockstudios. His open-source Depth Method uses a predicted depth map to guide Blender modeling from a reference image. He uses outlining to trace the silhouette and exploded diagrams to show how the parts fit together.",
       "whyThisChoice": "Agents drive Roblox Studio and Blender through their MCP servers, so two people can build a game's worth of content.",
       "whatBreaks": "An agent can edit the wrong object or ship an untested change, so every change needs a check in Studio.",
-      "whatILearned": "Driving Roblox Studio and Blender through MCP, the agent is only as good as what it can see; screenshots and checks after every change matter more than the prompt."
+      "whatILearned": "Driving Roblox Studio and Blender through MCP, the agent is only as good as what it can see; screenshots and checks after every change matter more than the prompt.",
+      "role": "Ralston uses Luau in Roblox Studio and connects AI agents to Studio and Blender through MCP to help build and check game assets."
     }
   ],
   "skills": [
@@ -411,14 +419,14 @@
     },
     {
       "name": "Agent observability (Langfuse)",
-      "status": "used_in_shipped_work",
+      "status": "used_in_prototype",
       "projects": [
         "ramp-skill-loop"
       ]
     }
   ],
   "learningGoals": [
-    "Building and shipping a Roblox game with AI agents driving the tools."
+    "Improving how AI agents check changes to Roblox games in Studio and Blender."
   ],
   "notYet": [
     {

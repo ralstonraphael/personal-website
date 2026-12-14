@@ -1,0 +1,24 @@
+{
+  "duration": 19.1,
+  "chapters": [
+    [0, "Start with a reference photo"],
+    [2.87, "Estimate depth"],
+    [9.76, "Read the map"],
+    [13.84, "Model in Blender"]
+  ],
+  "cues": [
+    [0, "Tell your Claude agent to turn"],
+    [1.1, "a reference photo into a 3D model."],
+    [2.87, "Before it starts building,"],
+    [4, "have it run a tool called"],
+    [4.88, "Depth Anything in the picture."],
+    [6.2, "It makes a grayscaled map"],
+    [7.64, "that estimates what's close to the camera."],
+    [9.76, "Now Claude can figure out"],
+    [10.86, "what sticks out, what's recessed,"],
+    [12.4, "and which parts sit in front."],
+    [13.84, "Then have it use both images"],
+    [15.32, "to build the model in Blender"],
+    [16.64, "so it can get even closer to your reference."]
+  ]
+}

@@ -1,0 +1,330 @@
+---
+import Icon from './Icon.astro';
+import '../styles/ramp.css';
+const notes = [
+  { task: 'Send the pitch deck', due: '' },
+  { task: 'Book a meeting room', due: '' },
+  { task: 'Share the budget by Friday', due: 'Friday' },
+];
+const stages = [
+  'Glass telemetry',
+  'Dojo owner alert',
+  'Suggested edit',
+  'Replay results',
+  'Owner decision',
+];
+// Fictional failure counts per affected laptop for one shared skill.
+const patterns = [
+  { label: 'Invented deadline', counts: [2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1] },
+  { label: 'Misspelled nickname', counts: [25] },
+].map(({ label, counts }) => ({
+  label,
+  laptops: counts.length,
+  failures: counts.reduce((sum, n) => sum + n, 0),
+}));
+---
+
+<article id="ramp" aria-labelledby="ramp-title">
+  <div class="fabric" aria-hidden="true">
+    <svg viewBox="0 0 1200 660" preserveAspectRatio="none">
+      {Array.from({ length: 62 }, (_, i) => (
+        <path
+          d={`M-120 ${410 + i * 6} C ${385 + i * 3} ${830 - i * 3} ${500 + i * 5} ${650 - i * 11} 1340 ${150 + i * 10}`}
+        />
+      ))}
+    </svg>
+    <svg viewBox="0 0 1200 660" preserveAspectRatio="none">
+      {Array.from({ length: 38 }, (_, i) => (
+        <path
+          d={`M-50 ${600 + i * 5} C ${255 + i * 7} ${180 + i * 10} 850 ${1150 - i * 19} 1260 ${250 - i * 6}`}
+        />
+      ))}
+    </svg>
+  </div>
+  <div class="project-copy">
+    <div class="byline">
+      <img src="./assets/logos/ramp-wordmark.svg" width="89" alt="Ramp" /> Working prototype
+    </div>
+    <h3 id="ramp-title">
+      Self-Improving <em>Skills</em>
+    </h3>
+    <p>Everyone was building AI skills. Who would maintain them?</p>
+    <p>
+      Dojo is Ramp’s library of shared skills. Fixing one meant opening a GitHub pull request. It was
+      often easier to make another copy.
+    </p>
+    <p>
+      With help from an engineer, I built the Langfuse telemetry pipeline for agents in{' '}
+      <a href="https://ramp.com/glass">
+        Glass
+        <Icon name="out" size={14} />
+      </a>
+      , Ramp’s AI workspace. Our prototype grouped failures by skill. When the same issue surfaced across
+      laptops, it sent the owner a suggested fix.
+    </p>
+    <details>
+      <summary>
+        My role and what I learned <Icon name="plus" size={16} />
+      </summary>
+      <p>
+        I designed the review flow and built the frontend. My engineering partner built the backend. Ramp
+        released Glass in early access. Our skill maintenance loop remained a working prototype.
+      </p>
+      <p>
+        People quietly fixed mistakes the skill owner never saw. Showing the owner how widely a mistake
+        recurred gave them a reason to update the shared skill.
+      </p>
+    </details>
+  </div>
+  <skill-replay role="region" aria-label="Try the review workflow with fictional meeting notes">
+    <div class="replay-shell" data-stages={JSON.stringify(stages)}>
+      <div class="replay-top">
+        <span>
+          <Icon name="spark" size={16} /> <span data-stage>{stages[0]}</span>
+        </span>
+        <span class="stage">01 / 0{stages.length}</span>
+      </div>
+      <div class="segments" aria-hidden="true">
+        {Array.from({ length: stages.length }, (_, i) => (
+          <i class:list={{ done: i === 0 }}></i>
+        ))}
+      </div>
+      <section class="phase">
+        <h4 tabindex="-1">Which mistake is widespread?</h4>
+        <p>Meeting notes skill · Simulated Langfuse data</p>
+        <div class="ranker">
+          <div class="sort" role="group" aria-label="Rank errors by">
+            <span>Rank by</span>
+            <button data-sort="failures" aria-pressed="false">
+              Failures
+            </button>
+            <button data-sort="laptops" aria-pressed="true">
+              Laptops
+            </button>
+          </div>
+          <div class="patterns" data-metric="laptops">
+            {patterns.map(({ label, failures, laptops }) => (
+              <div
+                class="pattern"
+                data-laptops={laptops}
+                data-failures={failures}
+                style={`--laptops:${laptops / Math.max(...patterns.map((p) => p.laptops))};--failures:${failures / Math.max(...patterns.map((p) => p.failures))}`}
+              >
+                <div>
+                  <strong>{label}</strong>
+                  <span>{failures} failures</span>
+                  <span>
+                    {laptops} {laptops === 1 ? 'laptop' : 'laptops'}
+                  </span>
+                </div>
+                <div class="meter"></div>
+              </div>
+            ))}
+          </div>
+          <p aria-live="polite" data-insight>
+            Invented deadlines affected 12 laptops. All 25 nickname errors came from just one.
+          </p>
+        </div>
+        <button data-step="1">
+          Open owner alert <Icon name="arrow" />
+        </button>
+      </section>
+      <section class="phase" hidden>
+        <h4 tabindex="-1">Your skill invented deadlines.</h4>
+        <p>
+          You own Meeting notes in Dojo. Across 12 laptops, the skill added 18 deadlines nobody requested.
+        </p>
+        <div class="example">
+          <div>
+            <small>
+              <Icon name="note" size={16} />
+              Meeting note
+            </small>
+            “Send the pitch deck.”
+          </div>
+          <i>
+            <Icon name="down" size={16} />
+          </i>
+          <div>
+            <small>
+              <Icon name="spark" size={16} />
+              Task created by AI
+            </small>
+            <span>
+              Send the pitch deck{' '}
+              <b class="bad">
+                <Icon name="calendar" size={15} /> Due today
+              </b>
+            </span>
+          </div>
+        </div>
+        <div class="pair">
+          <button data-step="0" aria-label="Back to telemetry">
+            <Icon name="back" />
+          </button>
+          <button data-step="2">
+            Review suggested fix <Icon name="arrow" />
+          </button>
+        </div>
+      </section>
+      <section class="phase" hidden>
+        <h4 tabindex="-1">Edit the Meeting notes skill</h4>
+        <p>Replay past notes with the suggested rule or try a stricter one.</p>
+        <div class="choices" role="radiogroup" aria-label="Rules for setting deadlines">
+          <label>
+            <input type="radio" name="rule" value="explicit" checked />
+            <span>
+              <small>Suggested rule</small>Only set a deadline if the note gives a date.
+            </span>
+          </label>
+          <label>
+            <input type="radio" name="rule" value="blank" />
+            Always leave the deadline blank.
+          </label>
+        </div>
+        <div class="pair">
+          <button data-step="1" aria-label="Back to meeting note">
+            <Icon name="back" />
+          </button>
+          <button data-step="3">
+            Test on 3 notes <Icon name="play" size={15} />
+          </button>
+        </div>
+      </section>
+      <section class="phase" hidden>
+        <h4 tabindex="-1" data-score></h4>
+        <p class="verdict"></p>
+        <div class="cases">
+          <div class="legend">
+            <small>Sample note</small>
+            <small>Before</small>
+            <small>After</small>
+          </div>
+          {notes.map(({ task, due }) => (
+            <div class="case" data-due={due}>
+              <span>{task}</span>
+              <span>{due || 'Today'}</span>
+              <b></b>
+            </div>
+          ))}
+        </div>
+        <div class="pair">
+          <button data-step="2">Change rule</button>
+          <button data-step="4">
+            Approve rule <Icon name="check" />
+          </button>
+        </div>
+      </section>
+      <section class="phase" hidden>
+        <div class="seal" aria-hidden="true">
+          {Array.from({ length: 16 }, (_, i) => (
+            <i style={`--turn:${i * 22.5}deg;--d:${48 + (i % 3) * 10}px`}></i>
+          ))}
+          <Icon name="check" size={36} />
+        </div>
+        <h4 tabindex="-1" data-outcome>
+          Rule approved
+        </h4>
+        <p>
+          In this demo, you updated the shared Meeting notes skill for everyone in Dojo without opening a
+          pull request or creating another copy.
+        </p>
+        <div class="approved">
+          <Icon name="spark" />
+          Only set a deadline if the note gives a date.
+        </div>
+        <button data-step="0">
+          Start over <Icon name="reset" size={16} />
+        </button>
+      </section>
+    </div>
+    <small class="sample">Simulated data and notes · Runs in your browser</small>
+  </skill-replay>
+</article>
+
+<script>
+  const replay = document.querySelector('skill-replay')!;
+  const steps = Array.from(replay.querySelectorAll<HTMLElement>('.phase'));
+  const approve = replay.querySelector<HTMLButtonElement>('[data-step="4"]')!;
+  const explicit = replay.querySelector<HTMLInputElement>('[value="explicit"]')!;
+  const stages: string[] = JSON.parse(
+    replay.querySelector<HTMLElement>('[data-stages]')!.dataset.stages!,
+  );
+  const chart = replay.querySelector<HTMLElement>('.patterns')!;
+  const rows = Array.from(chart.querySelectorAll<HTMLElement>('.pattern'));
+  const controls = replay.querySelectorAll<HTMLButtonElement>('[data-sort]');
+  function rank(metric: string) {
+    controls.forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.sort === metric)),
+    );
+    const top = rows.map((row) => row.offsetTop);
+    chart.dataset.metric = metric;
+    chart.append(...[...rows].sort((a, b) => Number(b.dataset[metric]) - Number(a.dataset[metric])));
+    if (
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      document.documentElement.dataset.motion !== 'off'
+    ) {
+      rows.forEach((row, i) => {
+        const dy = top[i] - row.offsetTop;
+        if (dy)
+          row.animate(
+            [
+              { transform: 'translateY(' + dy + 'px)', opacity: 0.3 },
+              { transform: 'none', opacity: 1 },
+            ],
+            { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' },
+          );
+      });
+    }
+    replay.querySelector('[data-insight]')!.textContent =
+      metric === 'failures'
+        ? 'One laptop accounts for all 25 nickname errors. The alert prioritizes issues across laptops.'
+        : 'Invented deadlines affected 12 laptops. All 25 nickname errors came from just one.';
+  }
+  controls.forEach((button) => button.addEventListener('click', () => rank(button.dataset.sort!)));
+  const evaluateRule = () => {
+    const cases = Array.from(replay.querySelectorAll<HTMLElement>('.case'));
+    let score = 0;
+    for (const row of cases) {
+      const expected = row.dataset.due;
+      // This sample recognizes weekdays only. No model or private notes are involved.
+      const date = row.firstElementChild!.textContent!.match(
+        /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i,
+      )?.[0];
+      const result = (explicit.checked && date) || '';
+      const correct = result === expected;
+      if (correct) score++;
+      const chip = row.querySelector('b')!;
+      chip.classList.toggle('bad', !correct);
+      chip.textContent = result || 'None';
+      chip.setAttribute('aria-label', (result || 'No date') + (correct ? ', correct' : ', incorrect'));
+    }
+    const passed = score === cases.length;
+    approve.hidden = !passed;
+    replay.querySelector('[data-score]')!.textContent = score + ' of ' + cases.length + ' correct';
+    replay.querySelector('.verdict')!.textContent = passed
+      ? 'Both invented dates are gone. Friday stayed.'
+      : 'You lost the real Friday deadline. Try the other rule.';
+  };
+  replay.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-step]');
+    if (!button) return;
+    const next = Number(button.dataset.step);
+    if (next === 4 && approve.hidden) return;
+    if (next === 0) {
+      explicit.checked = true;
+      rank('laptops');
+    }
+    if (next === 3) evaluateRule();
+    steps.forEach((el, i) => (el.hidden = i !== next));
+    replay
+      .querySelectorAll('.segments i')
+      .forEach((segment, i) => segment.classList.toggle('done', i <= next));
+    replay.querySelector('.stage')!.textContent = '0' + (next + 1) + ' / 0' + steps.length;
+    replay.querySelector('[data-stage]')!.textContent = stages[next];
+    steps[next].querySelector('h4')!.focus({ preventScroll: true });
+    const box = replay.getBoundingClientRect();
+    if (box.top < 64 || box.bottom - 41 > innerHeight)
+      replay.scrollIntoView({ block: box.height > innerHeight - 75 ? 'start' : 'center' });
+  });
+</script>

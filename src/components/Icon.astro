@@ -1,0 +1,45 @@
+---
+const { name, size = 18 } = Astro.props;
+const icons = {
+  Views: 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  Saves: 'M5 4Q5 3 6 3H18Q19 3 19 4V21L12 16L5 21Z',
+  Shares: 'M3 20Q3 8 13 8V3L22 11L13 18V14Q6 14 3 20Z',
+  Likes: 'M12 21L4 13C-3 6 6 -1 12 6C18 -1 27 6 20 13Z',
+  note: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+  calendar: 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4',
+  check: 'M4 12.5l5 5 11-11',
+  reset: 'M3 4v6h6M3 10a9 9 0 1 1 2 8',
+  back: 'M20 12H4m6-6-6 6 6 6',
+  pause: 'M8 5v14m8-14v14',
+  cube: 'M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+  arrow: 'M5 12h14m-6-6 6 6-6 6',
+  up: 'M12 20V4m-7 7 7-7 7 7',
+  down: 'M12 4v16m-7-7 7 7 7-7',
+  out: 'M5 19 19 5M6 5h13v13',
+  moon: 'M20.7 13.7A9 9 0 0 1 10.3 3.3 9 9 0 1 0 20.7 13.7Z',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
+  pin: 'M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+  spark: 'M10 3c0 6-3 9-8 9 5 0 8 3 8 9 0-6 3-9 8-9-5 0-8-3-8-9Zm9-2v6m-3-3h6m-3 13v4m-2-2h4',
+  menu: 'M3 8h18M3 16h18',
+  close: 'M5 5l14 14M5 19 19 5',
+  print: 'M6 7V3h12v4M6 17H3V8h18v9h-3M6 13h12v8H6z',
+  copy: 'M9 8h12v13H9zM5 16H3V3h12v2',
+  move: 'M9 6l-6 6 6 6m6-12 6 6-6 6',
+  plus: 'M4 12h16M12 4v16',
+  play: 'M7 4v16l13-8Z',
+};
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={icons[name]} />
+</svg>

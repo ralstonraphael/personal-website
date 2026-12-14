@@ -1,0 +1,18 @@
+{
+  "duration": 16.3,
+  "chapters": [
+    [0, "Simulate onboarding"],
+    [6.32, "Map player paths"],
+    [11.7, "Refine the tutorial"]
+  ],
+  "cues": [
+    [0, "Tell your Claude agent to run 100 simulations"],
+    [2.28, "of 6- to 16-year-olds"],
+    [4.04, "playing your game and doing your onboarding,"],
+    [6.32, "and have it create a heat map"],
+    [8.3, "showing exactly where they go"],
+    [10.6, "and where they get stuck,"],
+    [11.7, "and have it self-improve itself"],
+    [13.78, "until onboarding is flawless."]
+  ]
+}

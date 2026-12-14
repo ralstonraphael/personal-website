@@ -1,0 +1,380 @@
+---
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '../styles/site.css';
+import '../styles/motion.css';
+import Social from '../components/Social.astro';
+import Bay from '../components/Bay.astro';
+import ModelLab from '../components/ModelLab.astro';
+import RampDemo from '../components/RampDemo.astro';
+import Icon from '../components/Icon.astro';
+import profile from '../../profile.json';
+import { approvedSlice } from '../../lib/profile.mjs';
+const { identity, roles, projects, notYet } = approvedSlice(profile);
+const mail = identity.contact.split(' ')[0];
+const [studio, fish, boss, tiktok, skills] = projects.find((p) => p.id === 'roblox-game').evidence;
+const archive = projects.filter(
+  (p) => !['roblox-game', 'personal-website', 'ramp-skill-loop'].includes(p.id),
+);
+const aliases = {
+  datagrid: ['Datagrid → Procore', 'Intern → AI Agent Solutions Architect → FDE'],
+  umg: ['Universal Music Group', 'Data Engineering Intern · Republic Records'],
+  'dxd-stanford-biodesign': ['Stanford Biodesign × DxD', 'Innovation Intern'],
+};
+const marks = {
+  gumloop: 'gumloop-mark.svg',
+  ramp: 'ramp-mark.svg',
+  datagrid: 'datagrid-mark.png',
+  umg: 'umg-wordmark.svg',
+  sofi: 'sofi-mark.svg',
+  'dxd-stanford-biodesign': 'stanford-mark.svg',
+};
+const fmt = (date) =>
+  date === 'present'
+    ? 'Present'
+    : new Date(date + '-01T00:00:00Z').toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ralston Raphael | Founding FDE @ Gumloop</title>
+    <meta
+      name="description"
+      content="I build AI agents at Gumloop and Roblox games at Oddblock Studios. Try my Ramp review workflow, explore the games, or ask about my work."
+    />
+    <meta property="og:image" content={new URL('./media/day.webp', Astro.url).href} />
+    <link rel="icon" href="./favicon.svg" />
+    <link
+      rel="preload"
+      href="./assets/fonts/Geist-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('rr:motion') === 'off') document.documentElement.dataset.motion = 'off';
+        if (localStorage.getItem('rr:theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">
+      Skip to work
+    </a>
+    <main>
+      <section class="hero" id="home" aria-label="Introduction">
+        <div class="landscape" aria-hidden="true">
+          <picture>
+            <source media="(max-width:720px)" srcset="./media/phone.webp" />
+            <img src="./media/day.webp" width="1672" height="941" alt="" fetchpriority="high" />
+          </picture>
+          <picture>
+            <source media="(max-width:720px)" srcset="./media/phone-night.webp" />
+            <img src="./media/night.webp" width="1672" height="941" alt="" fetchpriority="low" />
+          </picture>
+          <Bay />
+        </div>
+        <canvas class="wind" aria-hidden="true"></canvas>
+        <header>
+          <a href="#home" class="brand" aria-label="RR · Ralston Raphael home">
+            RR
+          </a>
+          <nav id="nav" aria-label="Main">
+            <a href="#work">Work</a>
+            <a href="#experience">Experience</a>
+            <a href="#about">About</a>
+          </nav>
+          <div class="tools">
+            <button id="theme" aria-label="Switch to night" title="Switch theme">
+              <Icon name="moon" size={21} />
+              <Icon name="sun" size={21} />
+            </button>
+            <a class="pill solid" href="#contact">
+              Get in touch <Icon name="out" size={15} />
+            </a>
+            <button id="menu" aria-label="Navigation" aria-controls="nav" aria-expanded="false">
+              <Icon name="menu" />
+              <Icon name="close" />
+            </button>
+          </div>
+        </header>
+        <div class="intro">
+          <div class="location">
+            <Icon name="pin" size={15} /> San Francisco Bay Area <span>·</span>{' '}
+            <time id="clock">Pacific time</time>
+          </div>
+          <h1>
+            Ralston <em>Raphael</em>
+          </h1>
+          <p>
+            Founding Forward Deployed Engineer at{' '}
+            <a href="https://www.gumloop.com/">
+              <img width="21" height="21" alt="" src="./assets/logos/gumloop-mark.svg" />
+              Gumloop
+            </a>
+            .<br />I build AI agents and Roblox games.
+          </p>
+          <div class="buttons">
+            <a href="#work" class="pill solid">
+              Explore work <Icon name="down" size={17} />
+            </a>
+            <a href="./ask/" class="pill glass">
+              <Icon name="spark" size={18} /> Ask about me
+            </a>
+          </div>
+        </div>
+        <div class="ambience">
+          <button
+            class="sound"
+            aria-pressed="false"
+            title="Toggle ocean sounds"
+            aria-label="Sound off · ocean ambience"
+          >
+            <span aria-hidden="true">
+              {[7, 15, 21, 12, 6].map((h, i) => (
+                <i style={'height:' + h + 'px;animation-delay:' + i * -0.16 + 's'}></i>
+              ))}
+            </span>
+            <span class="soundlabel">Sound off</span>
+          </button>
+          <button id="motion" aria-label="Pause motion" title="Pause motion">
+            <Icon name="pause" size={17} />
+            <Icon name="play" size={17} />
+          </button>
+        </div>
+      </section>
+      <section class="wrap" id="work">
+        <div class="section-head">
+          <h2>
+            Selected <em>work</em>
+          </h2>
+          <a class="line" href={identity.links.github}>
+            GitHub <Icon name="out" size={15} />
+          </a>
+        </div>
+        <div class="showcases">
+          <div class="jump" role="navigation" aria-label="Explore projects">
+            <i aria-hidden="true"></i>
+            <a href="#ramp" aria-current="location">
+              Ramp
+            </a>
+            <a href="#games">Games</a>
+            <a href="#method">3D skills</a>
+            <a href="#videos">TikTok</a>
+          </div>
+          <RampDemo />
+          <article class="studio" id="games">
+            <div class="eyebrow">
+              <img alt="" width="30" height="30" src="./media/oddblock-mascot.webp" />
+              Roblox <b>·</b> Game development
+            </div>
+            <div class="section-head">
+              <h3>Oddblock Studios</h3>
+              <a class="line" href={studio}>
+                Visit studio <Icon name="out" size={16} />
+              </a>
+            </div>
+            <p>
+              I make Roblox games with Ronan. We connect AI agents to Blender and Roblox Studio to build
+              props, animate characters and test how everything looks in the game.
+            </p>
+            <div class="games">
+              {[
+                [
+                  fish,
+                  'spear-the-fish',
+                  'Spear The Fish',
+                  'Dive with a dolphin and take on giant sea bosses.',
+                ],
+                [
+                  boss,
+                  'rob-a-ragdoll-boss',
+                  'Rob a Ragdoll Boss',
+                  'Launch into a tower, grab the loot and skydive home.',
+                ],
+              ].map(([href, img, title, desc]) => (
+                <a href={href}>
+                  <div class="cover">
+                    <div class="motes" aria-hidden="true">
+                      {Array.from({ length: 18 }, (_, i) => (
+                        <i
+                          style={`--x:${(i * 47) % 100}%;--delay:-${(i * 0.37) % 3}s;--size:${3 + (i % 6)}px`}
+                        ></i>
+                      ))}
+                    </div>
+                    <img
+                      loading="lazy"
+                      width="1280"
+                      height="720"
+                      src={'./media/' + img + '.webp'}
+                      alt=""
+                    />
+                    <span>
+                      <Icon name="play" />
+                      Play on Roblox
+                    </span>
+                  </div>
+                  <h4>
+                    {title} <Icon name="out" />
+                  </h4>
+                  <p>{desc}</p>
+                </a>
+              ))}
+            </div>
+          </article>
+          <ModelLab href={skills} />
+          <Social href={tiktok} />
+        </div>
+        <details class="archive">
+          <summary>
+            More projects <Icon name="plus" size={23} />
+          </summary>
+          <div class="archive-grid">
+            {archive.map((p) => (
+              <article>
+                <h4>
+                  <a href={p.id === 'field-sms-agent' ? '#experience' : p.evidence[0]}>
+                    {p.name.split(' (')[0]} <Icon name="out" size={15} />
+                  </a>
+                </h4>
+                <p>{p.whatIsThis}</p>
+                <details>
+                  <summary>
+                    Design notes <Icon name="plus" size={16} />
+                  </summary>
+                  {[
+                    ['Why', p.whyThisChoice],
+                    ['Limits', p.whatBreaks],
+                    ['Takeaway', p.whatILearned],
+                  ].map(([label, value]) => (
+                    <p>
+                      <strong>{label}</strong> · {value}
+                    </p>
+                  ))}
+                </details>
+              </article>
+            ))}
+          </div>
+        </details>
+      </section>
+      <div class="print-bio">
+        {identity.education}
+        <br class="print-break" /> {mail} · github.com/ralstonraphael · linkedin.com/in/ralston-raphael
+      </div>
+      <section id="experience" class="wrap">
+        <div class="section-head">
+          <h2>Experience</h2>
+          <button class="line" id="print">
+            <Icon name="print" size={16} /> Résumé
+          </button>
+        </div>
+        {roles.map((role) => (
+          <details class="role">
+            <summary>
+              <strong>
+                <i class="org" aria-hidden="true">
+                  {marks[role.id] ? <img alt="" src={'./assets/logos/' + marks[role.id]} /> : role.org[0]}
+                </i>
+                {aliases[role.id]?.[0] ?? role.org}
+              </strong>
+              <span>{aliases[role.id]?.[1] ?? role.title}</span>
+              <small>{role.dates.split(' to ').map(fmt).join(' – ')}</small>
+              <Icon name="plus" />
+            </summary>
+            <div>
+              <p>{role.scope}</p>
+              {role.metrics?.map((m) => (
+                <p>{m}.</p>
+              ))}
+            </div>
+          </details>
+        ))}
+      </section>
+      <section class="print-projects">
+        <h2>Selected projects</h2>
+        <p>
+          <strong>Self-Improving Skills · Ramp</strong> · Designed the review flow and built the frontend
+          of a prototype that alerted Dojo skill owners to recurring failures across laptops. Owners could
+          test and approve a fix without a GitHub pull request.
+        </p>
+        <p>
+          <strong>Oddblock Studios</strong> · Co-developed Spear The Fish and Rob a Ragdoll Boss on
+          Roblox. Share AI-assisted Blender and Roblox Studio workflows on TikTok at @oddblockstudios.
+        </p>
+        <p>
+          <strong>Flash Report AI</strong> · Built a Python application that retrieves passages from
+          company documents and produces executive reports with citations.
+        </p>
+      </section>
+      <section class="wrap about" id="about">
+        <h2>
+          About <em>me</em>
+        </h2>
+        <div>
+          <p>
+            I’m Ralston, a founding forward deployed agentic engineer at Gumloop, an AI startup. I help
+            teams build agents around the way they already work.
+          </p>
+          <p>
+            At Datagrid, that meant letting construction crews text a question from the job site. At
+            Oddblock, it means giving an agent a way to see what it just made in Blender.
+          </p>
+          <p>
+            I study computer science and applied mathematics at Trinity College in Hartford, Connecticut.
+          </p>
+          <details>
+            <summary>
+              What I’m learning <Icon name="plus" size={18} />
+            </summary>
+            <p>
+              I’m working on better ways for agents to check their own edits in Roblox Studio and Blender.
+            </p>
+            <h4>What I’ve put on hold</h4>
+            {notYet.map((n) => (
+              <p>
+                <strong>{n.item}</strong> · {n.why}
+              </p>
+            ))}
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <div class="wrap">
+        <h2>
+          Get in <em>touch</em>
+        </h2>
+        <div class="email">
+          <a href={'mailto:' + mail}>{mail}</a>
+          <button id="copy" aria-label="Copy email address">
+            <Icon name="copy" />
+          </button>
+          <span role="status"></span>
+        </div>
+        <div class="foot">
+          <a href={identity.links.linkedin}>
+            LinkedIn <Icon name="out" size={14} />
+          </a>
+          <a href={identity.links.github}>
+            GitHub <Icon name="out" size={14} />
+          </a>
+          <a href={tiktok}>
+            TikTok <Icon name="out" size={14} />
+          </a>
+          <a href="#home">
+            Back to top <Icon name="up" size={15} />
+          </a>
+        </div>
+      </div>
+    </footer>
+    <script src="../site.ts"></script>
+  </body>
+</html>

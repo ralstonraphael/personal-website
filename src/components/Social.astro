@@ -1,0 +1,708 @@
+---
+import Icon from './Icon.astro';
+import snapshot from '../data/tiktok.json';
+import depth from '../data/depth.json';
+import tip from '../data/tip.json';
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+const chapters = [
+  [0, 'Choose three references'],
+  [5.15, 'Ask Claude for a style guide'],
+  [12.25, 'Generate the new icon'],
+  [20.24, 'Check the result'],
+] as const;
+
+// Cut from 21.867s to 45.667s. Timings checked against the excerpt's own audio.
+const cues = [
+  [0, 'So I attach three icons'],
+  [1.26, 'from the same pack and give it to Claude'],
+  [3, 'and then I paste this prompt exactly.'],
+  [5.15, 'It asks Claude to write a style spec.'],
+  [7.27, 'How thick are the outlines?'],
+  [8.9, 'How many shades does each color use?'],
+  [10.9, 'Where do the highlights go?'],
+  [12.25, 'Then I give the same three images'],
+  [13.6, 'to an image generation model'],
+  [14.9, 'and I paste this second prompt.'],
+  [16.9, 'Fill in the icon I want'],
+  [18.18, 'and drop the style spec that Claude gave me.'],
+  [20.24, 'You can see from these references'],
+  [21.54, 'I was able to create this custom icon.'],
+] as const;
+
+const lessons = [
+  {
+    slug: 'icons',
+    picker: 'Icons',
+    poster: 'tiktok-roblox-icons',
+    title: 'Match an icon set',
+    description:
+      'I give Claude three examples and ask it to describe the outlines, shading and highlights. Then I use that guide to make a crown.',
+    duration: 23.8,
+    chapters,
+    cues,
+  },
+  {
+    slug: 'depth',
+    picker: 'Depth',
+    poster: 'depth',
+    title: 'Read a depth map',
+    description:
+      'A photo shows the dial’s shape. A depth estimate helps the agent see how far the dial sticks out before it builds the radio in Blender.',
+    ...depth,
+  },
+  {
+    slug: 'tip',
+    picker: 'Heatmap',
+    poster: 'tip',
+    title: 'Test a tutorial',
+    description:
+      'I use simulated paths to look for confusing turns. The heatmap suggests where to watch real players during a playtest.',
+    ...tip,
+  },
+];
+const collections = [
+  { id: 'top-posts', items: snapshot.posts },
+  { id: 'more-tutorials', items: lessons },
+];
+const metrics = ['Views', 'Saves', 'Shares', 'Likes'] as const;
+const two = (n: number) => String(n).padStart(2, '0');
+const timestamp = (s: number) => Math.floor(s / 60) + ':' + two(Math.floor(s) % 60);
+const time = (s: number) => '00:' + two(Math.floor(s / 60)) + ':' + (s % 60).toFixed(3).padStart(6, '0');
+const vtt = (lesson: (typeof lessons)[number] | (typeof snapshot.posts)[number]) =>
+  'data:text/vtt;charset=utf-8,' +
+  encodeURIComponent(
+    'WEBVTT\n\n' +
+      lesson.cues
+        .map(
+          ([start, line], i) =>
+            time(Number(start)) +
+            ' --> ' +
+            time(Number(lesson.cues[i + 1]?.[0] ?? lesson.duration)) +
+            '\n' +
+            line +
+            '\n\n',
+        )
+        .join(''),
+  );
+---
+
+<section id="videos" aria-labelledby="video-heading">
+  <div class="eyebrow">
+    TikTok <b>·</b> AI for Roblox developers
+  </div>
+  <div class="section-head">
+    <h3 id="video-heading">
+      Most viewed <em>tutorials</em>
+    </h3>
+    <a class="line" href={href}>
+      @oddblockstudios <Icon name="out" size={16} />
+    </a>
+  </div>
+  <div class="snapshot">
+    TikTok counts as of{' '}
+    <time datetime={snapshot.checked}>
+      {new Date(snapshot.checked + 'T00:00:00Z').toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })}
+    </time>
+  </div>
+  {collections.map(({ id, items }) => {
+    const Group = id === 'top-posts' ? 'div' : 'details';
+    return (
+      <Group id={id} class="collection">
+        {id === 'more-tutorials' && (
+          <summary>
+            More video tutorials <Icon name="plus" size={20} />
+          </summary>
+        )}
+        <div class="reel-picker" role="group" aria-label="Choose a video" hidden>
+          {items.map(({ picker: label, slug }, i) => (
+            <button
+              type="button"
+              aria-controls={'clip-' + slug}
+              aria-pressed={i === 0 ? 'true' : 'false'}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div class="lessons">
+          {items.map((lesson) => (
+            <portfolio-lesson id={'clip-' + lesson.slug} data-duration={lesson.duration}>
+              <div class="player">
+                <video
+                  width="432"
+                  height="768"
+                  playsinline
+                  controls
+                  preload="none"
+                  aria-label={lesson.title}
+                  poster={'./media/' + ('poster' in lesson ? lesson.poster : lesson.slug) + '.webp'}
+                  src={'./media/' + lesson.slug + '.mp4'}
+                >
+                  <track
+                    kind="captions"
+                    label="English"
+                    srclang="en"
+                    src={vtt(lesson)}
+                    default={!('metrics' in lesson)}
+                  />
+                  <a href={'./media/' + lesson.slug + '.mp4'}>Watch {lesson.title}</a>
+                </video>
+                <button
+                  class="cover-play"
+                  type="button"
+                  hidden
+                  aria-label={
+                    'Play ' +
+                    lesson.title +
+                    ' ' +
+                    timestamp('metrics' in lesson ? lesson.duration : Math.round(lesson.duration))
+                  }
+                >
+                  <span>
+                    <Icon name="play" size={19} />
+                  </span>
+                  <small>
+                    {timestamp('metrics' in lesson ? lesson.duration : Math.round(lesson.duration))}
+                  </small>
+                </button>
+              </div>
+              <div class="guide">
+                {'metrics' in lesson && (
+                  <dl aria-label={lesson.title + ' on TikTok'} class="metrics">
+                    {metrics.map((label) => (
+                      <div>
+                        <dt>
+                          <Icon name={label} size={14} />
+                          {label}
+                        </dt>
+                        <dd>{lesson.metrics[label]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                <h4>
+                  {'id' in lesson ? (
+                    <a href={href + '/video/' + lesson.id} aria-label={lesson.title + ' on TikTok'}>
+                      {lesson.title} <Icon name="out" size={16} />
+                    </a>
+                  ) : (
+                    lesson.title
+                  )}
+                </h4>
+                <p>{lesson.description}</p>
+                <div role="status"></div>
+                <details>
+                  <summary>
+                    Chapters &amp; transcript <Icon name="plus" size={16} />
+                  </summary>
+                  <div class="chapters" role="group" aria-label={'Chapters for ' + lesson.title} hidden>
+                    {lesson.chapters.map(([start, label]) => (
+                      <button type="button" data-start={start}>
+                        <span class="stamp-time">{timestamp(Number(start))}</span>
+                        <span>{label}</span>
+                        <Icon name="play" size={14} />
+                      </button>
+                    ))}
+                  </div>
+                  <p>{lesson.cues.map((c) => c[1]).join(' ')}</p>
+                </details>
+              </div>
+            </portfolio-lesson>
+          ))}
+        </div>
+      </Group>
+    );
+  })}
+</section>
+<script is:inline>
+  (() => {
+    if (customElements.get('portfolio-lesson')) return;
+    class PortfolioLesson extends HTMLElement {
+      disconnectedCallback() {
+        this.dispose?.();
+      }
+      connectedCallback() {
+        this.dispose?.();
+        const video = this.querySelector('video');
+        const play = this.querySelector('.cover-play');
+        const chapters = this.querySelector('.chapters');
+        const list = [...chapters.querySelectorAll('button')];
+        const status = this.querySelector('[role="status"]');
+        const events = new AbortController();
+        const on = (el, name, fn) => el.addEventListener(name, fn, { signal: events.signal });
+        const update = () => {
+          const t = video.currentTime;
+          list.forEach((button, index) => {
+            const start = +button.dataset.start;
+            const end = list[index + 1]
+              ? +list[index + 1].dataset.start
+              : video.duration || Number(this.dataset.duration);
+            if (t >= start && t < end && !video.ended && play.hidden) {
+              button.setAttribute('aria-current', 'time');
+              button.style.setProperty('--progress', String((t - start) / (end - start)));
+            } else button.removeAttribute('aria-current');
+          });
+        };
+        const poster = () => {
+          video.controls = false;
+          play.hidden = false;
+          update();
+        };
+        const startAt = (time) => {
+          status.textContent = '';
+          const fromCover = document.activeElement === play;
+          play.hidden = true;
+          video.controls = true;
+          if (fromCover) video.focus({ preventScroll: true });
+          if (
+            video.getBoundingClientRect().top < 74 ||
+            video.getBoundingClientRect().bottom > window.innerHeight
+          ) {
+            video.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+          video.currentTime = time;
+          video.play().catch((error) => {
+            if (error.name === 'AbortError' || events.signal.aborted) return;
+            status.textContent = 'Can’t play this clip here. The transcript is below.';
+          });
+        };
+        on(play, 'click', () => startAt(0));
+        list.forEach((button) => on(button, 'click', () => startAt(+button.dataset.start)));
+        on(video, 'timeupdate', update);
+        on(video, 'play', () => {
+          for (const other of document.querySelectorAll('#videos video'))
+            if (other !== video) other.pause();
+        });
+        on(video, 'ended', () => {
+          const wasFocused = document.activeElement === video;
+          video.load();
+          poster();
+          if (wasFocused) play.focus({ preventScroll: true });
+        });
+        const pause = () => {
+          if (
+            !video.paused &&
+            !video.webkitDisplayingFullscreen &&
+            document.pictureInPictureElement !== video &&
+            !document.fullscreenElement
+          )
+            video.pause();
+        };
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) pause();
+        });
+        observer.observe(video);
+        on(document, 'visibilitychange', () => {
+          if (document.hidden) pause();
+        });
+        this.dispose = () => {
+          events.abort();
+          observer.disconnect();
+          video.pause();
+        };
+        poster();
+        chapters.hidden = false;
+      }
+    }
+    customElements.define('portfolio-lesson', PortfolioLesson);
+    for (const picker of document.querySelectorAll('.reel-picker')) {
+      const picks = [...picker.querySelectorAll('button')];
+      const lessons = picks.map((b) => document.getElementById(b.getAttribute('aria-controls')));
+      const phone = matchMedia('(max-width: 560px)');
+      let selected = 0;
+      function showSelected() {
+        picker.hidden = !phone.matches;
+        lessons.forEach((lesson, i) => {
+          const visible = i === selected || !phone.matches;
+          if (!visible) lesson.querySelector('video').pause();
+          lesson.hidden = !visible;
+          picks[i].setAttribute('aria-pressed', String(i === selected));
+        });
+      }
+      picks.forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            selected = i;
+            showSelected();
+          }),
+      );
+      phone.addEventListener('change', showSelected);
+      showSelected();
+    }
+    const extra = document.getElementById('more-tutorials');
+    extra.addEventListener('toggle', () => {
+      if (!extra.open) extra.querySelectorAll('video').forEach((el) => el.pause());
+    });
+  })();
+</script>
+
+<style>
+  .snapshot {
+    font-size: 14px;
+    color: var(--fade);
+    margin-top: 14px;
+  }
+  #more-tutorials {
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+  #more-tutorials > summary {
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 520;
+    padding: 22px 0 0;
+  }
+  #more-tutorials .lessons {
+    margin-top: 22px;
+  }
+  #top-posts .guide {
+    padding-top: 0;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 20px 0;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  .metrics div {
+    text-align: center;
+    min-width: 0;
+  }
+  .metrics div + div {
+    border-left: 1px solid var(--border);
+  }
+  dt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--fade);
+  }
+  dd {
+    margin: 3px 0 0;
+    font-size: clamp(16px, 1.85cqi, 21px);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    font-weight: 580;
+  }
+  .guide h4 a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+  }
+  .guide h4 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @container (max-width:750px) {
+    .metrics {
+      margin-top: 0;
+    }
+    #top-posts .guide h4 {
+      font-size: 20px;
+    }
+  }
+  @container (max-width:510px) {
+    #videos .metrics {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+    }
+    .snapshot {
+      font-size: 13px;
+      margin-top: 7px;
+    }
+    #top-posts .player {
+      width: min(100%, 250px, clamp(180px, calc((100svh - 390px) * 0.5625), 250px));
+    }
+    #video-heading {
+      font-size: clamp(34px, 10cqi, 44px);
+    }
+    @media (max-width: 560px) {
+      .snapshot {
+        margin-top: 4px;
+      }
+    }
+    #top-posts portfolio-lesson {
+      gap: 15px;
+    }
+    #top-posts .reel-picker {
+      margin-top: 13px;
+    }
+    #videos .section-head {
+      gap: 5px;
+    }
+  }
+  @media (max-width: 560px) {
+    #videos {
+      scroll-margin-top: 35px;
+      padding-top: 30px;
+    }
+  }
+  @container (max-width:300px) {
+    dt {
+      font-size: 11px;
+      gap: 2px;
+    }
+  }
+
+  #videos {
+    display: block;
+    container-type: inline-size;
+    border-top: 1px solid var(--border);
+    padding-top: clamp(38px, 5vw, 82px);
+  }
+  #videos [hidden] {
+    display: none !important;
+  }
+  .reel-picker {
+    display: flex;
+    margin-top: 20px;
+    background: var(--wash);
+    border-radius: 15px;
+    padding: 4px;
+  }
+  .reel-picker button {
+    flex: 1;
+    padding: 11px 4px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .reel-picker button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .lessons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(18px, 3cqi, 35px);
+    margin-top: 34px;
+  }
+  portfolio-lesson {
+    min-width: 0;
+    display: block;
+  }
+  .player {
+    width: 100%;
+    position: relative;
+    aspect-ratio: 9/16;
+    overflow: hidden;
+    border-radius: 23px;
+    background: var(--wash);
+    box-shadow: 0 12px 24px -20px #0a172f8c;
+  }
+  video,
+  .cover-play {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: inherit;
+  }
+  video {
+    object-fit: contain;
+  }
+  video::cue {
+    font:
+      500 15px/1.3 Geist,
+      sans-serif;
+    color: white;
+    background: #080c17ef;
+  }
+  .cover-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    background: linear-gradient(transparent 64%, #040d239c);
+    padding: clamp(14px, 2cqi, 23px);
+    color: white;
+  }
+  .cover-play span,
+  .cover-play small {
+    background: #10182c7d;
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    border: 1px solid #ffffff80;
+    display: grid;
+    place-items: center;
+  }
+  .cover-play span {
+    width: 54px;
+    height: 54px;
+    background: white;
+    color: #0e192b;
+  }
+  .cover-play :global(svg) {
+    fill: currentColor;
+    margin-left: 3px;
+  }
+  .cover-play small {
+    padding: 6px 12px;
+    font: 13px var(--mono);
+  }
+  .player :is(video, button):focus-visible {
+    outline: 3px solid #ffb958;
+    outline-offset: -5px;
+  }
+  .guide {
+    padding-top: 24px;
+  }
+  #videos .guide p {
+    font-size: clamp(15px, 1.48cqi, 17px);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+  .guide details {
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .chapters {
+    border-top: 1px solid var(--border);
+  }
+  .chapters button {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: clamp(9px, 1.9cqi, 22px);
+    align-items: center;
+    min-height: 48px;
+    width: 100%;
+    padding: 11px 3px;
+    text-align: left;
+    font-size: clamp(14px, 1.52cqi, 17px);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+  }
+  .chapters button::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .chapters button[aria-current]::after {
+    transform: scaleX(var(--progress, 0));
+  }
+  .chapters button[aria-current],
+  .chapters button:hover {
+    color: #155e94;
+  }
+  :global(html[data-theme='dark']) .chapters button:is([aria-current], :hover) {
+    color: #97d4ff;
+  }
+  .stamp-time {
+    color: var(--fade);
+    font: 12px var(--mono, monospace);
+  }
+  .guide summary {
+    gap: 7px;
+    min-height: 44px;
+    font-size: 14px;
+    margin-top: 4px;
+    width: fit-content;
+  }
+  .guide [role='status']:not(:empty) {
+    color: var(--fade);
+    margin-top: 16px;
+  }
+  .guide details p {
+    font-size: 15px;
+    margin-top: 0;
+  }
+
+  .guide summary {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #videos .guide details p {
+    font-size: 15px;
+    margin-top: 16px;
+  }
+  @container (max-width:750px) {
+    .lessons {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      margin-top: 18px;
+    }
+    portfolio-lesson {
+      display: grid;
+      grid-template-columns: minmax(0, 40%) 1fr;
+      align-items: start;
+      gap: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 26px;
+    }
+    .guide {
+      padding-top: 0;
+    }
+    .chapters button {
+      font-size: 14px;
+    }
+  }
+  @container (max-width:510px) {
+    .section-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 18px;
+    }
+    portfolio-lesson {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 0;
+      border: none;
+    }
+    .player {
+      width: min(100%, 270px, 55svh);
+      justify-self: center;
+    }
+    .guide {
+      width: 100%;
+    }
+    .lessons {
+      margin-top: 16px;
+    }
+    .section-head {
+      gap: 10px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion='off'])) portfolio-lesson:not([hidden]) {
+      animation: clip-in 0.32s ease-out;
+    }
+    @keyframes clip-in {
+      from {
+        opacity: 0.5;
+        transform: translateY(6px);
+      }
+    }
+    :global(html:not([data-motion='off'])) .cover-play span {
+      transition: scale 0.32s cubic-bezier(0.18, 0.8, 0.24, 1.5);
+    }
+    :global(html:not([data-motion='off'])) .cover-play:hover span {
+      scale: 1.12;
+    }
+    :global(html:not([data-motion='off'])) .cover-play:active span {
+      scale: 0.95;
+    }
+    :global(html:not([data-motion='off'])) .chapters button[aria-current]::after {
+      transition: transform 0.24s linear;
+    }
+  }
+</style>

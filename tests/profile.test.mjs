@@ -69,6 +69,7 @@ test("rule b: a skill pointing at a missing project is reported", () => {
 
 test("rule c: a skill used in shipped work backed only by a learning project fails", () => {
   const p = fresh();
+  p.projects.find(x => x.id === 'roblox-game').status = 'learning';
   p.skills.push({ name: "Luau", status: "used_in_shipped_work", projects: ["roblox-game"] });
   assert.ok(mentions(validateProfile(p), "Luau"));
 });
@@ -231,4 +232,10 @@ test("robustness: reserved ids are rejected on roles and projects", () => {
     q.projects[0].id = id;
     assert.ok(mentions(validateProfile(q), id), `project id ${id}`);
   }
+});
+
+test("public games and prototype are distinguished", () => {
+  const p = approvedSlice(real).projects;
+  assert.equal(p.find(x=>x.id==='ramp-skill-loop').status, 'prototype');
+  assert.equal(p.find(x=>x.id==='roblox-game').status, 'shipped');
 });

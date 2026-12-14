@@ -35,9 +35,10 @@ function note(text) {
 }
 
 // profile.json gives evidence ids their names; if it can't load, chips show the raw id
-const names = fetch('../profile.json')
+const profile = fetch('../profile.json')
   .then((r) => (r.ok ? r.json() : {}))
-  .then((p) => {
+  .catch(() => ({}));
+const names = profile.then((p) => {
     const map = { ...FIXED };
     for (const x of p.projects ?? []) map[x.id] = x.name;
     for (const x of p.roles ?? []) map[x.id] = x.org;
@@ -90,11 +91,17 @@ let pending = false;
 
 async function submit() {
   const question = box.value.trim();
-  if (pending || !question || !api) return;
+  if (pending || !question) return;
   pending = true;
   button.disabled = true;
   button.textContent = 'Thinking…';
   try {
+    if (!api) {
+      const data = await profile;
+      if (!data.identity) return unavailable();
+      const { matchProfile } = await import('./matcher.mjs');
+      return await show(matchProfile(question, data));
+    }
     const res = await fetch(api, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -124,8 +131,17 @@ box.addEventListener('keydown', (e) => {
 box.addEventListener('input', () => { count.textContent = `${box.value.length} / ${box.maxLength}`; });
 
 if (!api) {
-  button.disabled = true;
-  say("The chat isn't connected yet. Email Ralston at");
+  document.querySelector('.ask-note').textContent = 'This chatbot matches questions to Ralston’s reviewed profile in this browser. It can miss a topic or decline a question it can’t verify.';
+} else {
+  document.querySelector('.ask-voice').hidden = false;
+}
+for (const suggestion of document.querySelectorAll('.questions button')) {
+  suggestion.onclick = () => {
+    if (pending) return;
+    box.value = suggestion.textContent;
+    box.dispatchEvent(new Event('input'));
+    submit();
+  };
 }
 
 // --- voice: record or pick a clip, POST the audio to /api/voice, show what was heard, play the answer.

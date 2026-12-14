@@ -5,9 +5,17 @@
   "scripts": {
     "test": "node --test",
     "validate": "node scripts/validate-profile.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "npm run build && playwright test",
+    "dev": "node scripts/prepare.mjs && astro dev",
+    "build": "node scripts/prepare.mjs && astro build",
+    "preview": "astro preview",
+    "eval:local": "node scripts/local-eval.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.5.1"
   }
 }

@@ -135,3 +135,33 @@ Intent: `intent/tools.md`. One component: the tool loop inside the chatbot's ans
 10. **Cost per question.** The eval records each question's summed `usage.cost`, steps, and seconds, per model, and the totals for a question with a tool and without one.
 
 **Approved by:** Ralston Raphael, 2026-11-16
+
+## December 12 revision
+
+[Redesign intent](intent/astro.md) supersedes the October homepage freeze. Astro builds the portfolio from the approved profile, with small browser scripts for a fictional skill replay, a depth comparison and theme controls. This keeps the shipped page readable without a client framework while avoiding a second hand-maintained résumé. The previous plain HTML duplicated claims and the React alternative would add runtime work.
+
+Keep the hosted function contract. Without an API URL, show a labeled, local keyword-based search over the same approved data. It cannot answer arbitrary follow-ups or process audio. Its recorded results are a baseline only. A separate capped key, two-model comparison and live checks remain release work.
+
+The redesigned build uses `astro` and `@fontsource/instrument-serif`. Geist text and the display font are served locally. `PORTFOLIO_BASE=/personal-website` supports the existing Pages subdirectory. Only publish the generated `dist/` folder after review. Keep the original landing page under `legacy/` for reference.
+
+A project may now be a `prototype`, with a corresponding skill level of `used_in_prototype`. Neither status supports a production claim. The public games are shipped, but no player opinions are documented. The eval checks refusal on unsupported player feedback. Voice cost observations in [the November lab](voice/CHECKS.md) were $0.004485 and $0.005621 per example turn. A proposed $1 portfolio limit allows about 177 turns at the latter price before accounting for tool calls or longer audio. No limit has been provisioned in this local phase.
+
+## Interactive showcase revision
+
+A broad rule drops a real Friday deadline. Only a rule that passes all three fictional cases can reach approval. The radio view supports a split slider and a rotatable surface. Motion can be paused and respects system settings.
+
+Each radio study accepts keyboard and touch input. Three local clips have independent controls. Only one may play at a time. Show a text alternative for each lesson.
+
+Display a dated snapshot with TikTok’s displayed precision. Keep earlier examples separate from the ranked videos and their metrics.
+
+Use fictional examples in the interactive review. A repeat on one laptop and a broader recurring failure should rank differently by total failures and distinct laptops. The owner receives a suggested change, replays examples and makes the decision.
+
+## December 14 release decision
+
+The owner selected the browser-based chatbot and GitHub Pages. JavaScript can read the validated public profile and select reviewed passages directly on a static host. A Python or Vercel backend would need an available server and a dedicated capped key. Neither is configured for this release. The deployed site uses no provider, carries no key, and makes no paid calls. This differs from the hosted OpenRouter target above. The voice lab and tool loop remain separate. The browser cannot synthesize new facts or answer open-ended follow-ups.
+
+Use the existing JavaScript evaluation runner with Ollama on loopback to compare Llama 3.2 (3B) with Qwen 3.5 (9B). The smaller model reduces memory use, while the larger candidate can be tested for better instruction following. Both are installed and run locally. Compare the same approved context, grounding prompt, response schema, guards and 19 questions. No tools, hosted model calls or audio. This measures two local candidates, separate from the browser matcher. Record failed cases as well as totals.
+
+Use the existing animation lifecycle. A native dot cursor on fine pointers preserves immediate tracking. Keep link and button affordances, stop the breeze when motion is paused or reduced and suspend rendering offscreen.
+
+Keep the phone artwork at 1122 by 1402 proportions and the wide artwork at 1672 by 941. Apply the same geometry to the water and sky effects.
