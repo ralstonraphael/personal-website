@@ -31,3 +31,5 @@ The owner selected GitHub Pages with the browser chatbot. The hosted API, spoken
 - The test build uses the root path. A separate Pages build sets PORTFOLIO_BASE to /personal-website and includes .nojekyll. The generated stylesheet, scripts, fonts and social preview reference that prefix.
 
 The final motion check brought the Chromium count to 41 passing, plus the skipped paid voice test. It checks pointer response, cursor states, pause and reduced motion. GitHub's npm 11.19.1 found missing optional emnapi entries on the first CI run. Regenerating the lockfile with that npm version restored a clean installation dry run.
+
+The artwork test first measured a width-to-height ratio of 0.643 at 320 pixels where the file requires 0.800. The landscape now uses the intrinsic aspect ratio across seven tested sizes. The drawing canvas shares that geometry.

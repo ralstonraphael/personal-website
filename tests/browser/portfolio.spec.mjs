@@ -237,12 +237,20 @@ test('the bay breeze follows the mouse and respects pause and reduced motion', a
 
 test('both bay scenes and their water effects preserve the artwork aspect ratio', async ({ page }) => {
   await page.goto('/');
-  for (const [width, height] of [[320, 568], [375,667], [390,844], [430,932], [720, 800], [768,1024], [1440,900]]) {
-    await page.setViewportSize({width,height});
-    const ratio = width <= 720 ? 1122/1402 : 1672/941;
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [390, 844],
+    [430, 932],
+    [720, 800],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const ratio = width <= 720 ? 1122 / 1402 : 1672 / 941;
     for (const layer of await page.locator('.landscape img, canvas.bay').all()) {
       const box = await layer.boundingBox();
-      expect(box.width/box.height).toBeCloseTo(ratio, 3);
+      expect(box.width / box.height).toBeCloseTo(ratio, 3);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
