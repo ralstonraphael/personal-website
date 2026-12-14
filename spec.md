@@ -155,3 +155,9 @@ Each radio study accepts keyboard and touch input. Three local clips have indepe
 Display a dated snapshot with TikTok’s displayed precision. Keep earlier examples separate from the ranked videos and their metrics.
 
 Use fictional examples in the interactive review. A repeat on one laptop and a broader recurring failure should rank differently by total failures and distinct laptops. The owner receives a suggested change, replays examples and makes the decision.
+
+## December 14 release decision
+
+The owner selected the browser-based chatbot and GitHub Pages. JavaScript can read the validated public profile and select reviewed passages directly on a static host. A Python or Vercel backend would need an available server and a dedicated capped key. Neither is configured for this release. The deployed site uses no provider, carries no key, and makes no paid calls. This differs from the hosted OpenRouter target above. The voice lab and tool loop remain separate. The browser cannot synthesize new facts or answer open-ended follow-ups.
+
+Use the existing JavaScript evaluation runner with Ollama on loopback to compare Llama 3.2 (3B) with Qwen 3.5 (9B). The smaller model reduces memory use, while the larger candidate can be tested for better instruction following. Both are installed and run locally. Compare the same approved context, grounding prompt, response schema, guards and 19 questions. No tools, hosted model calls or audio. This measures two local candidates, separate from the browser matcher. Record failed cases as well as totals.

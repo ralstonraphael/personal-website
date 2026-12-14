@@ -152,3 +152,9 @@ Test the three studies and clip gallery, integrate the original radio and tutori
 Verify posts against the Popular grid and creator analytics, test the post IDs and metrics, then review the video gallery online and offline.
 
 Verify the product link and scope. Update the Ramp showcase, experience, printable résumé and local answers. Check privacy, keyboard use, narrow layouts, and failed versus approved changes.
+
+## December 14 release
+
+1. Check the four rear-view illustrations and browser disclosure. Exercise one grounded answer and one refusal on Pages.
+2. Run the existing adversarial cases against both local models and the browser matcher. Report scope and failures.
+3. Review the PR, publish only the built site from a Pages branch, verify the URL and source tag, then submit the three requested fields in Moodle.

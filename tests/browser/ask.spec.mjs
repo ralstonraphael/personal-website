@@ -207,6 +207,7 @@ test('character counter tracks the input', async ({ page }) => {
 
 test('local search answers from the profile without a configured API', async ({ page }) => {
   await page.goto('/ask/');
+  await expect(page.locator('.ask-note')).toContainText('in this browser');
   await ask(page, 'What did he build at Ramp?');
   await expect(page.locator('#answer')).toContainText(/prototype/i);
   await ask(page, 'What is his home address?');

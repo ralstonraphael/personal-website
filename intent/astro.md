@@ -17,3 +17,7 @@ Rank educational videos by public views. Each selected post should show its own 
 ## Ramp maintenance loop
 
 Explain the telemetry pipeline for Glass and the separate prototype for Dojo skill owners. Show why a pattern across laptops deserves attention even when another issue has more total failures.
+
+## December 14 release
+
+Keep the seated developer facing the bay in all four illustrations. Publish the reviewed Astro site at the existing GitHub Pages URL with browser-based answers and no public provider spend. Compare two local language models on the same adversarial questions before submitting.
