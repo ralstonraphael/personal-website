@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ask about Ralston's work</title>
+  <meta name="description" content="Ask a question about Ralston Raphael's work. Answers come only from a profile he reviewed." />
+  <meta name="theme-color" content="#f6f5f1" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- Deployed API URL goes in content (empty until deploy). ?api=… overrides it for local testing. -->
+  <meta name="ask-api" content="" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="../assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    // saved theme, same key as the homepage
+    try {
+      if (localStorage.getItem('rr:motion') === 'off') document.documentElement.dataset.motion = 'off';
+      if (localStorage.getItem('rr:theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]').content = '#0c0c0b';
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="stylesheet" href="ask.css" />
+  <script type="module" src="ask.js"></script>
+</head>
+<body>
+  <main class="ask" id="main">
+    <a class="ask-back mono" href="../">&larr; Back to portfolio</a>
+    <h1>Ask about Ralston's work</h1>
+    <p class="ask-note">Answers come from Ralston’s reviewed profile.</p>
+
+    <div class="questions">
+      <button>What did he build at Ramp?</button>
+      <button>How does he use AI in Roblox?</button>
+      <button>Should we work together?</button>
+    </div>
+    <form class="ask-form" id="ask-form" novalidate>
+      <label for="question">Your question</label>
+      <textarea id="question" name="question" rows="3" maxlength="500" placeholder="Has he built anything with RAG?"></textarea>
+      <div class="ask-row">
+        <span class="ask-count mono" id="count" aria-hidden="true">0 / 500</span>
+        <button type="submit" class="ask-btn" id="ask-btn">Ask</button>
+      </div>
+    </form>
+
+    <div class="ask-answer" id="answer" aria-live="polite"></div>
+    <section class="ask-voice" hidden aria-labelledby="voice-h">
+      <h2 id="voice-h">Or ask out loud</h2>
+      <div class="ask-row ask-voice-row">
+        <button type="button" class="ask-btn ask-mic" id="mic-btn" aria-pressed="false">Record a question</button>
+        <label class="ask-file mono" for="clip">or pick a recording <input type="file" id="clip" accept="audio/*" /></label>
+      </div>
+      <p class="ask-heard mono" id="heard" aria-live="polite"></p>
+      <audio id="player" controls hidden></audio>
+    </section>
+
+
+  </main>
+
+  <footer class="ask-foot mono">
+    <a href="mailto:ralstone2005@gmail.com">ralstone2005@gmail.com</a>
+    <a href="../">back to the homepage</a>
+  </footer>
+</body>
+</html>
