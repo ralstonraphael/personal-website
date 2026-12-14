@@ -239,3 +239,15 @@ test("public games and prototype are distinguished", () => {
   assert.equal(p.find(x=>x.id==='ramp-skill-loop').status, 'prototype');
   assert.equal(p.find(x=>x.id==='roblox-game').status, 'shipped');
 });
+
+test("Glass measurement went into production while the Dojo loop stayed a prototype", () => {
+  const {projects, skills, roles} = approvedSlice(real);
+  const glass = projects.find(p => p.id === "glass-telemetry");
+  assert.equal(glass?.status, "shipped");
+  assert.match(glass.whatIsThis, /success metrics.*production/i);
+  assert.match(roles.find(r => r.id === "ramp").scope, /production/i);
+  const skill = skills.find(s => s.name.includes("Langfuse"));
+  assert.equal(skill.status, "used_in_shipped_work");
+  assert.ok(skill.projects.includes(glass.id));
+  assert.equal(projects.find(p => p.id === "ramp-skill-loop").status, "prototype");
+});
