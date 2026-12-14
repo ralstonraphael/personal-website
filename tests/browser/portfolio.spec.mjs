@@ -280,3 +280,14 @@ test('the Ramp case study and browser answers distinguish the two outcomes', asy
     await expect(page.locator('#answer')).toContainText(/prototype/i);
   }
 });
+
+test('About, résumé and chat list only Computer Science at Trinity', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#about')).toContainText('I study Computer Science at Trinity College');
+  const education = 'B.S. in Computer Science, Trinity College, Hartford, CT · Expected May 2027';
+  await expect(page.locator('.print-bio')).toContainText(education);
+  await page.goto('/ask/');
+  await page.locator('#question').fill('What is Ralston studying?');
+  await page.locator('#ask-btn').click();
+  await expect(page.locator('#answer .ask-text')).toHaveText(education);
+});
